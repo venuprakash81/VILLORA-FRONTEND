@@ -10,7 +10,7 @@ import {
   CheckCircle,
   Navigation,
   AlertCircle,
-  Store,
+ 
   UserRound,
   Phone,
   CalendarDays,

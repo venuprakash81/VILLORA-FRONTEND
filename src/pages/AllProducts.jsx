@@ -13,7 +13,7 @@ import {
   X,
   ShoppingBag,
   Filter,
-  Send,
+  
   Trash2,
   AlertTriangle,
   TrendingUp

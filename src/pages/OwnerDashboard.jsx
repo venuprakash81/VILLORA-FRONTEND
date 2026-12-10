@@ -4,9 +4,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import {
-  LayoutDashboard,
+  
   ShoppingBag,
-  Package,
+
   PackageCheck,
   Truck,
   Wallet,
@@ -105,11 +105,11 @@ const OwnerDashboard = () => {
   const [orderError, setOrderError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const ownerId = owner?.ownerId ?? owner?.id;
+
   const ownerName =
     owner?.ownerName || owner?.name || owner?.fullName || "Owner";
   const shopName = owner?.shopName || owner?.businessName || "My Shop";
-  const ownerEmail = owner?.email || getOwnerEmail?.() || "";
+ 
 
   const profileImage = getImageUrl(
     owner?.profileImage ||

@@ -1,0 +1,295 @@
+
+.vilora-login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #faf8f2;
+  font-family: Arial, sans-serif;
+}
+
+.login-left {
+  background: #124e4a;
+  color: white;
+  padding: 45px 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  text-decoration: none;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.login-brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #ef9b45;
+  color: white;
+  border-radius: 13px;
+}
+
+.login-left-content {
+  max-width: 520px;
+}
+
+.login-eyebrow,
+.login-heading > span {
+  color: #ef9b45;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.login-left-content h1 {
+  font-size: clamp(35px, 4vw, 54px);
+  line-height: 1.15;
+  margin: 22px 0;
+}
+
+.login-left-content h1 span {
+  color: #efb16e;
+}
+
+.login-left-content > p {
+  color: #d5e7e2;
+  line-height: 1.8;
+  font-size: 15px;
+  margin-bottom: 35px;
+}
+
+.login-feature {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.login-feature > span {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #ffffff18;
+  border-radius: 13px;
+  font-size: 23px;
+}
+
+.login-feature div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.login-feature strong {
+  font-size: 14px;
+}
+
+.login-feature small {
+  color: #c4d9d3;
+}
+
+.login-left-footer {
+  color: #c4d9d3;
+  font-size: 13px;
+}
+
+.login-right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 45px 25px;
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+.login-mobile-brand {
+  display: none;
+}
+
+.login-heading {
+  margin-bottom: 35px;
+}
+
+.login-heading h2 {
+  color: #124e4a;
+  font-size: 35px;
+  margin: 13px 0;
+}
+
+.login-heading p {
+  color: #777;
+  font-size: 14px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.login-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.login-input-group label {
+  color: #253b37;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-input {
+  height: 53px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid #dce4df;
+  border-radius: 11px;
+  background: white;
+  color: #63817a;
+  transition: 0.2s;
+}
+
+.login-input:focus-within {
+  border-color: #124e4a;
+  box-shadow: 0 0 0 3px #124e4a12;
+}
+
+.login-input input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #263d37;
+}
+
+.login-eye {
+  border: none;
+  background: transparent;
+  color: #63817a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.login-submit {
+  height: 54px;
+  border: none;
+  border-radius: 11px;
+  background: #124e4a;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: 0.2s;
+  margin-top: 8px;
+}
+
+.login-submit:hover {
+  background: #0c3835;
+  transform: translateY(-2px);
+}
+
+.login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.login-alert {
+  padding: 13px 15px;
+  border-radius: 9px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.login-alert.error {
+  color: #a12b2b;
+  background: #fff0ef;
+}
+
+.login-alert.success {
+  color: #176b43;
+  background: #e8f7ee;
+}
+
+.login-register {
+  margin-top: 28px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+.login-register a {
+  color: #124e4a;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 5px;
+}
+
+.login-register a:hover {
+  text-decoration: underline;
+}
+
+.login-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #8a9690;
+  font-size: 12px;
+  margin-top: 30px;
+}
+
+@media (max-width: 850px) {
+  .vilora-login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-left {
+    display: none;
+  }
+
+  .login-mobile-brand {
+    display: block;
+    margin-bottom: 45px;
+  }
+
+  .login-brand {
+    color: #124e4a;
+  }
+
+  .login-right {
+    min-height: 100vh;
+    padding: 35px 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-heading h2 {
+    font-size: 29px;
+  }
+
+  .login-form-wrapper {
+    max-width: 100%;
+  }
+}

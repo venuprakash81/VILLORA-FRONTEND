@@ -1,0 +1,4 @@
+import React from "react";
+export const money=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(v||0));
+export const label=v=>(v||"").replaceAll("_"," ");
+export default function OrderCard({order,children}){return <article className="order-card"><div className="order-card-head"><b>{order.orderCode||order.id}</b><span className={"status "+String(order.status||"").toLowerCase()}>{label(order.status)}</span></div><h3>{order.productName}</h3><p className="muted">{order.category||"Product"} · Quantity: {order.quantity}</p><div className="order-details"><div><small>Customer</small><b>{order.customerName}</b></div><div><small>Amount</small><b>{money(order.totalAmount)}</b></div><div><small>Email</small><b>{order.customerEmail}</b></div><div><small>Delivery address</small><b>{order.deliveryAddress||"Not provided"}</b></div></div>{children}</article>}

@@ -1,0 +1,143 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.admin-login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #e9f1ff, #f8fbff);
+  font-family: Arial, sans-serif;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1);
+}
+
+.admin-login-logo {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.admin-login-logo h1 {
+  color: #1769e0;
+  font-size: 34px;
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+.admin-login-logo span {
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.admin-login-icon {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #eaf2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  font-size: 32px;
+}
+
+.admin-login-card h2 {
+  text-align: center;
+  color: #222;
+  margin-bottom: 8px;
+}
+
+.admin-login-card > p {
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.admin-login-card label {
+  display: block;
+  color: #333;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.admin-login-card form > input,
+.admin-password-field input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  outline: none;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.admin-login-card input:focus {
+  border-color: #1769e0;
+}
+
+.admin-password-field {
+  position: relative;
+  display: flex;
+}
+
+.admin-password-field input {
+  padding-right: 65px;
+}
+
+.admin-password-field button {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  border: none;
+  background: transparent;
+  color: #1769e0;
+  cursor: pointer;
+}
+
+.admin-login-button {
+  width: 100%;
+  padding: 15px;
+  background: #1769e0;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.admin-login-button:hover {
+  background: #0952bd;
+}
+
+.admin-login-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-login-message {
+  text-align: center;
+  margin-top: 15px;
+  color: #1769e0;
+  font-size: 14px;
+}
+
+.admin-login-footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #999;
+  font-size: 12px;
+}

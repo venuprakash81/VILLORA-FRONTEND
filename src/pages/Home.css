@@ -1,0 +1,1390 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* ================= GLOBAL ================= */
+
+.vilora-home,
+.vilora-home * {
+  box-sizing: border-box;
+}
+
+.vilora-home h1,
+.vilora-home h2,
+.vilora-home h3,
+.vilora-home h4,
+.vilora-home p {
+  margin: 0;
+}
+
+.vilora-home ul,
+.vilora-home ol {
+  margin: 0;
+  padding: 0;
+}
+
+.vilora-home {
+  --vilora-primary: #124e4a;
+  --vilora-primary-dark: #0c3835;
+  --vilora-primary-light: #e4f0ec;
+  --vilora-orange: #ef9b45;
+  --vilora-orange-light: #fff0dd;
+  --vilora-cream: #faf8f2;
+  --vilora-text: #253735;
+  --vilora-muted: #75837f;
+  --vilora-border: #e8e9e2;
+
+  font-family: "DM Sans", sans-serif;
+  background: var(--vilora-cream);
+  color: var(--vilora-text);
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.vilora-home a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.vilora-home button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.vilora-container {
+  width: 90%;
+  max-width: 1280px;
+  margin: auto;
+}
+
+/* ================= NAVBAR ================= */
+
+.vilora-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(250, 248, 242, 0.97);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(18, 78, 74, 0.09);
+}
+
+.vilora-nav-container {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 5%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.vilora-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.vilora-logo-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--vilora-primary);
+  color: white;
+  border-radius: 14px;
+}
+
+.vilora-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.vilora-logo-text span {
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 23px;
+  color: var(--vilora-primary);
+  letter-spacing: 1px;
+}
+
+.vilora-logo-text small {
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: var(--vilora-muted);
+}
+
+.vilora-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+}
+
+.vilora-nav-links > a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vilora-text);
+  white-space: nowrap;
+  transition: 0.25s;
+}
+
+.vilora-nav-links > a:hover {
+  color: var(--vilora-orange);
+}
+
+.vilora-nav-links > a:last-of-type {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ================= LOGIN / REGISTER BUTTONS ================= */
+
+.vilora-dropdown-wrapper {
+  position: relative;
+}
+
+.vilora-login-btn,
+.vilora-register-btn {
+  border: none;
+  padding: 11px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+
+.vilora-login-btn {
+  background: var(--vilora-primary);
+  color: white;
+}
+
+.vilora-login-btn:hover {
+  background: var(--vilora-primary-dark);
+  transform: translateY(-2px);
+}
+
+.vilora-register-btn {
+  background: var(--vilora-orange);
+  color: white;
+}
+
+.vilora-register-btn:hover {
+  background: #df8730;
+  transform: translateY(-2px);
+}
+
+.vilora-rotate {
+  transform: rotate(180deg);
+}
+
+.vilora-login-btn svg:last-child,
+.vilora-register-btn svg:last-child {
+  transition: transform 0.25s;
+}
+
+/* ================= DROPDOWN ================= */
+
+.vilora-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 350px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 15px;
+  background: white;
+  border: 1px solid var(--vilora-border);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(12, 56, 53, 0.17);
+  animation: vilora-dropdown-appear 0.2s ease;
+  z-index: 2000;
+}
+
+@keyframes vilora-dropdown-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vilora-dropdown-header {
+  padding: 8px 8px 15px;
+  border-bottom: 1px solid var(--vilora-border);
+  margin-bottom: 12px;
+}
+
+.vilora-dropdown-header h3 {
+  font-family: "Manrope", sans-serif;
+  color: var(--vilora-primary);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.vilora-dropdown-header p {
+  color: var(--vilora-muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* ================= ROLE CARDS ================= */
+
+.vilora-role-card {
+  display: flex;
+  gap: 12px;
+  padding: 13px 11px;
+  margin-bottom: 9px;
+  background: #fbfcfa;
+  border: 1px solid #edf0eb;
+  border-radius: 13px;
+  transition: all 0.25s;
+}
+
+.vilora-role-card:hover {
+  border-color: #c6ddd5;
+  background: #f4faf7;
+  transform: translateX(3px);
+}
+
+.vilora-role-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+}
+
+.vilora-role-card.shop .vilora-role-icon {
+  background: var(--vilora-orange-light);
+  color: #d77c20;
+}
+
+.vilora-role-card.delivery .vilora-role-icon {
+  background: #eaf1ff;
+  color: #4b73ba;
+}
+
+.vilora-role-card.admin .vilora-role-icon {
+  background: #eee9fa;
+  color: #7255ad;
+}
+
+.vilora-role-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.vilora-role-content h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vilora-primary);
+}
+
+.vilora-role-content p {
+  font-size: 11px;
+  color: var(--vilora-muted);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.vilora-role-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vilora-primary);
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 9px;
+}
+
+.vilora-role-action:hover {
+  color: var(--vilora-orange);
+}
+
+.vilora-dropdown-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 8px 5px;
+  color: var(--vilora-muted);
+  font-size: 10px;
+}
+
+/* ================= HERO ================= */
+
+.vilora-hero {
+  padding: 85px 0 90px;
+  background:
+    radial-gradient(circle at 85% 20%, #e5f0e9 0%, transparent 35%),
+    var(--vilora-cream);
+}
+
+.vilora-hero-container {
+  width: 90%;
+  max-width: 1280px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.vilora-hero-content {
+  max-width: 650px;
+}
+
+.vilora-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: white;
+  border: 1px solid #e4e9e1;
+  border-radius: 50px;
+  padding: 9px 14px;
+  color: var(--vilora-primary);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.vilora-hero-content h1 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--vilora-primary-dark);
+  letter-spacing: -2.5px;
+}
+
+.vilora-hero-content h1 span {
+  color: var(--vilora-orange);
+}
+
+.vilora-hero-content > p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--vilora-muted);
+  max-width: 550px;
+  margin-top: 23px;
+}
+
+.vilora-hero-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 32px;
+}
+
+.vilora-primary-btn,
+.vilora-secondary-btn {
+  min-height: 50px;
+  padding: 14px 21px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.25s;
+}
+
+.vilora-primary-btn {
+  background: var(--vilora-primary);
+  color: white !important;
+}
+
+.vilora-primary-btn:hover {
+  background: var(--vilora-primary-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(18, 78, 74, 0.15);
+}
+
+.vilora-secondary-btn {
+  border: 1px solid #d8e2db;
+  color: var(--vilora-primary);
+  background: white;
+}
+
+.vilora-secondary-btn:hover {
+  border-color: var(--vilora-primary);
+  transform: translateY(-3px);
+}
+
+.vilora-hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 45px;
+}
+
+.vilora-hero-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vilora-hero-stats strong {
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  color: var(--vilora-primary);
+  font-weight: 800;
+}
+
+.vilora-hero-stats span {
+  font-size: 12px;
+  color: var(--vilora-muted);
+}
+
+/* ================= HERO ILLUSTRATION ================= */
+
+.vilora-hero-visual {
+  min-height: 420px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vilora-hero-circle {
+  position: absolute;
+  width: 370px;
+  height: 370px;
+  background: #dcebe4;
+  border-radius: 50%;
+}
+
+.vilora-hero-card {
+  position: relative;
+  width: 310px;
+  padding: 38px 25px;
+  border-radius: 25px;
+  background: white;
+  box-shadow: 0 25px 70px rgba(12, 56, 53, 0.12);
+  text-align: center;
+  z-index: 2;
+}
+
+.vilora-hero-store {
+  width: 100px;
+  height: 100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vilora-primary);
+  color: white;
+  border-radius: 30px;
+}
+
+.vilora-hero-card h3 {
+  font-family: "Manrope", sans-serif;
+  color: var(--vilora-primary);
+  font-size: 21px;
+  font-weight: 800;
+  margin-top: 20px;
+}
+
+.vilora-hero-card p {
+  color: var(--vilora-muted);
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.vilora-hero-product-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.vilora-product-mini {
+  width: 55px;
+  height: 55px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--vilora-orange-light);
+  color: var(--vilora-orange);
+}
+
+.vilora-product-mini:nth-child(2) {
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+}
+
+.vilora-product-mini:nth-child(3) {
+  background: #f0edfb;
+  color: #7962b6;
+}
+
+.vilora-floating-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 12px 35px rgba(12, 56, 53, 0.13);
+}
+
+.vilora-floating-card > svg {
+  color: var(--vilora-orange);
+}
+
+.vilora-floating-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vilora-floating-card strong {
+  font-size: 12px;
+  color: var(--vilora-primary);
+}
+
+.vilora-floating-card small {
+  font-size: 10px;
+  color: var(--vilora-muted);
+}
+
+.vilora-floating-top {
+  top: 30px;
+  right: -5px;
+}
+
+.vilora-floating-bottom {
+  bottom: 25px;
+  left: -10px;
+}
+
+/* ================= SECTION HEADINGS ================= */
+
+.vilora-section-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.vilora-section-heading > span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--vilora-orange);
+}
+
+.vilora-section-heading h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(26px, 3vw, 39px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--vilora-primary);
+  margin-top: 10px;
+}
+
+.vilora-section-heading p {
+  font-size: 14px;
+  color: var(--vilora-muted);
+  margin-top: 12px;
+  line-height: 1.7;
+}
+
+/* ================= QUICK LINKS ================= */
+
+.vilora-quick-section {
+  padding: 85px 0;
+  background: white;
+}
+
+.vilora-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.vilora-quick-card {
+  padding: 27px 23px;
+  border: 1px solid var(--vilora-border);
+  border-radius: 18px;
+  background: white;
+  transition: all 0.25s;
+}
+
+.vilora-quick-card:hover {
+  transform: translateY(-5px);
+  border-color: #c6ddd5;
+  box-shadow: 0 12px 30px rgba(12, 56, 53, 0.07);
+}
+
+.vilora-quick-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vilora-quick-icon.orange {
+  background: var(--vilora-orange-light);
+  color: var(--vilora-orange);
+}
+
+.vilora-quick-card h3 {
+  color: var(--vilora-primary);
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 19px;
+}
+
+.vilora-quick-card p {
+  color: var(--vilora-muted);
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.vilora-quick-card > svg:last-child {
+  margin-top: 18px;
+  color: var(--vilora-orange);
+}
+
+/* ================= PUBLIC NAVIGATION ================= */
+
+.vilora-public-section {
+  padding: 85px 0;
+  background: var(--vilora-cream);
+}
+
+.vilora-public-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 17px;
+}
+
+.vilora-public-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid var(--vilora-border);
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.25s;
+}
+
+.vilora-public-card:hover {
+  border-color: #c6ddd5;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(12, 56, 53, 0.06);
+}
+
+.vilora-public-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vilora-public-info {
+  flex: 1;
+}
+
+.vilora-public-info h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vilora-primary);
+}
+
+.vilora-public-info p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--vilora-muted);
+  margin-top: 5px;
+}
+
+.vilora-public-arrow {
+  flex-shrink: 0;
+  color: var(--vilora-orange);
+}
+
+/* ================= ACCOUNT PORTALS ================= */
+
+.vilora-portal-section {
+  padding: 90px 0;
+  background: white;
+}
+
+.vilora-portal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.vilora-portal-card {
+  padding: 28px 23px;
+  border: 1px solid var(--vilora-border);
+  border-radius: 20px;
+  background: white;
+  transition: all 0.25s;
+}
+
+.vilora-portal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(12, 56, 53, 0.08);
+}
+
+.vilora-portal-icon {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+}
+
+.vilora-portal-icon.customer {
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+}
+
+.vilora-portal-icon.shop {
+  background: var(--vilora-orange-light);
+  color: var(--vilora-orange);
+}
+
+.vilora-portal-icon.delivery {
+  background: #eaf1ff;
+  color: #4b73ba;
+}
+
+.vilora-portal-icon.admin {
+  background: #eee9fa;
+  color: #7255ad;
+}
+
+.vilora-portal-card h3 {
+  font-family: "Manrope", sans-serif;
+  color: var(--vilora-primary);
+  font-size: 18px;
+  font-weight: 800;
+  margin-top: 20px;
+}
+
+.vilora-portal-card > p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--vilora-muted);
+  margin-top: 10px;
+  min-height: 62px;
+}
+
+.vilora-portal-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  color: var(--vilora-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.vilora-portal-link:hover {
+  color: var(--vilora-orange);
+}
+
+.vilora-portal-register {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vilora-orange);
+  margin-top: 12px;
+}
+
+.vilora-portal-register:hover {
+  text-decoration: underline;
+}
+
+.vilora-portal-admin-note {
+  margin-top: 12px;
+  font-size: 10px;
+  color: var(--vilora-muted);
+  background: #f5f3fa;
+  padding: 9px;
+  border-radius: 9px;
+}
+
+/* ================= HOW IT WORKS ================= */
+
+.vilora-how-section {
+  padding: 85px 0;
+  background: var(--vilora-cream);
+}
+
+.vilora-how-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.vilora-how-card {
+  background: white;
+  border: 1px solid var(--vilora-border);
+  padding: 25px;
+  border-radius: 18px;
+  position: relative;
+  transition: all 0.25s;
+}
+
+.vilora-how-card:hover {
+  transform: translateY(-4px);
+}
+
+.vilora-how-number {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  font-family: "Manrope", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: #e8eee9;
+}
+
+.vilora-how-icon {
+  width: 52px;
+  height: 52px;
+  background: var(--vilora-primary-light);
+  color: var(--vilora-primary);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vilora-how-icon.orange {
+  background: var(--vilora-orange-light);
+  color: var(--vilora-orange);
+}
+
+.vilora-how-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--vilora-primary);
+  margin-top: 20px;
+}
+
+.vilora-how-card p {
+  color: var(--vilora-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 9px;
+}
+
+/* ================= PARTNER SECTION ================= */
+
+.vilora-partner-section {
+  padding: 70px 0;
+  background: var(--vilora-primary);
+}
+
+.vilora-partner-content {
+  padding: 45px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+}
+
+.vilora-partner-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--vilora-orange);
+}
+
+.vilora-partner-content h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(25px, 3vw, 38px);
+  color: white;
+  font-weight: 800;
+  margin-top: 12px;
+}
+
+.vilora-partner-content p {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.8;
+  margin-top: 13px;
+  max-width: 550px;
+}
+
+.vilora-partner-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 230px;
+}
+
+.vilora-partner-btn,
+.vilora-partner-outline {
+  padding: 14px 18px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.25s;
+}
+
+.vilora-partner-btn {
+  background: var(--vilora-orange);
+  color: white !important;
+}
+
+.vilora-partner-btn:hover {
+  background: #df8730;
+  transform: translateY(-2px);
+}
+
+.vilora-partner-outline {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white !important;
+}
+
+.vilora-partner-outline:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ================= FOOTER ================= */
+
+.vilora-footer {
+  background: #0c3835;
+  padding: 65px 0 25px;
+}
+
+.vilora-footer-main {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 45px;
+}
+
+.vilora-footer-brand .vilora-logo-icon {
+  background: var(--vilora-orange);
+}
+
+.vilora-footer-brand .vilora-logo-text span {
+  color: white;
+}
+
+.vilora-footer-brand .vilora-logo-text small {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.vilora-footer-brand > p {
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 20px;
+}
+
+.vilora-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.vilora-footer-links h4 {
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.vilora-footer-links a {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  transition: color 0.2s;
+}
+
+.vilora-footer-links a:hover {
+  color: var(--vilora-orange);
+}
+
+.vilora-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.vilora-footer-bottom p {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+}
+
+.vilora-footer-tagline {
+  color: var(--vilora-orange) !important;
+}
+
+/* ================= MOBILE MENU ================= */
+
+.vilora-mobile-menu {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--vilora-primary);
+}
+
+/* ================= RESPONSIVE 1200px ================= */
+
+@media (max-width: 1200px) {
+  .vilora-nav-container {
+    padding: 0 3%;
+  }
+
+  .vilora-nav-links {
+    gap: 15px;
+  }
+
+  .vilora-nav-links > a {
+    font-size: 12px;
+  }
+
+  .vilora-quick-grid,
+  .vilora-portal-grid,
+  .vilora-how-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ================= RESPONSIVE 950px ================= */
+
+@media (max-width: 950px) {
+  .vilora-mobile-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vilora-nav-links {
+    position: absolute;
+    top: 82px;
+    left: 0;
+    right: 0;
+    background: var(--vilora-cream);
+    padding: 25px 5%;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 1px solid var(--vilora-border);
+    box-shadow: 0 15px 30px rgba(12, 56, 53, 0.08);
+  }
+
+  .vilora-nav-links.active {
+    display: flex;
+  }
+
+  .vilora-nav-links > a {
+    padding: 14px 5px;
+    border-bottom: 1px solid var(--vilora-border);
+    font-size: 14px;
+  }
+
+  .vilora-dropdown-wrapper {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .vilora-login-btn,
+  .vilora-register-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .vilora-dropdown-menu {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-top: 12px;
+    box-shadow: none;
+    border-radius: 15px;
+  }
+
+  .vilora-hero-container {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .vilora-hero-content {
+    max-width: 800px;
+  }
+
+  .vilora-hero-visual {
+    min-height: 390px;
+  }
+
+  .vilora-public-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .vilora-partner-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vilora-partner-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .vilora-footer-main {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ================= RESPONSIVE 600px ================= */
+
+@media (max-width: 600px) {
+  .vilora-container {
+    width: 92%;
+  }
+
+  .vilora-nav-container {
+    min-height: 72px;
+  }
+
+  .vilora-nav-links {
+    top: 72px;
+  }
+
+  .vilora-logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .vilora-logo-text span {
+    font-size: 20px;
+  }
+
+  .vilora-hero {
+    padding: 55px 0;
+  }
+
+  .vilora-hero-container {
+    width: 92%;
+  }
+
+  .vilora-hero-content h1 {
+    font-size: 42px;
+    letter-spacing: -1.5px;
+  }
+
+  .vilora-hero-content > p {
+    font-size: 14px;
+  }
+
+  .vilora-hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vilora-primary-btn,
+  .vilora-secondary-btn {
+    width: 100%;
+  }
+
+  .vilora-hero-stats {
+    gap: 25px;
+  }
+
+  .vilora-hero-stats strong {
+    font-size: 16px;
+  }
+
+  .vilora-hero-visual {
+    min-height: 340px;
+  }
+
+  .vilora-hero-circle {
+    width: 280px;
+    height: 280px;
+  }
+
+  .vilora-hero-card {
+    width: 260px;
+    padding: 28px 18px;
+  }
+
+  .vilora-hero-store {
+    width: 80px;
+    height: 80px;
+  }
+
+  .vilora-floating-card {
+    padding: 10px 12px;
+  }
+
+  .vilora-floating-top {
+    right: 0;
+    top: 5px;
+  }
+
+  .vilora-floating-bottom {
+    left: 0;
+    bottom: 0;
+  }
+
+  .vilora-quick-section,
+  .vilora-public-section,
+  .vilora-portal-section,
+  .vilora-how-section {
+    padding: 60px 0;
+  }
+
+  .vilora-section-heading {
+    margin-bottom: 30px;
+  }
+
+  .vilora-section-heading h2 {
+    font-size: 27px;
+  }
+
+  .vilora-section-heading p {
+    font-size: 12px;
+  }
+
+  .vilora-quick-grid,
+  .vilora-public-grid,
+  .vilora-portal-grid,
+  .vilora-how-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .vilora-quick-card {
+    padding: 20px;
+  }
+
+  .vilora-public-card {
+    padding: 16px;
+  }
+
+  .vilora-portal-card {
+    padding: 23px;
+  }
+
+  .vilora-portal-card > p {
+    min-height: auto;
+  }
+
+  .vilora-partner-section {
+    padding: 45px 0;
+  }
+
+  .vilora-partner-content {
+    padding: 28px 22px;
+  }
+
+  .vilora-partner-buttons {
+    flex-direction: column;
+  }
+
+  .vilora-partner-content h2 {
+    font-size: 27px;
+  }
+
+  .vilora-footer {
+    padding-top: 50px;
+  }
+
+  .vilora-footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+  }
+
+  .vilora-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .vilora-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ================= RESPONSIVE 380px ================= */
+
+@media (max-width: 380px) {
+  .vilora-hero-content h1 {
+    font-size: 35px;
+  }
+
+  .vilora-hero-stats {
+    gap: 18px;
+  }
+
+  .vilora-hero-stats strong {
+    font-size: 14px;
+  }
+
+  .vilora-hero-visual {
+    min-height: 300px;
+  }
+
+  .vilora-hero-circle {
+    width: 240px;
+    height: 240px;
+  }
+
+  .vilora-hero-card {
+    width: 235px;
+  }
+
+  .vilora-floating-card {
+    font-size: 10px;
+  }
+
+  .vilora-dropdown-menu {
+    padding: 10px;
+  }
+
+  .vilora-role-card {
+    padding: 10px 8px;
+  }
+}

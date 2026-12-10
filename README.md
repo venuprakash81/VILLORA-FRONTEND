@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
@@ -68,3 +69,7 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+=======
+# VILLORA-FRONTEND
+VILLORA – Frontend The VILLORA frontend is developed using React.js, JavaScript, and CSS to provide a modern, responsive, and user-friendly e-commerce experience.  It offers dedicated interfaces for customers, product owners, and administrators, making online shopping and business management simple and efficient.
+>>>>>>> 13aea9247153ca9079fc03aff027a75e79d6f1b1

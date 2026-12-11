@@ -7,8 +7,8 @@ import {
 } from "lucide-react";
 import "./OwnerProducts.css";
 
-const API = "http://localhost:8081/api";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api";
+const SERVER = "https://villora-backend.onrender.com";
 
 function OwnerProducts() {
   const navigate = useNavigate();

@@ -14,29 +14,42 @@ const api = axios.create({
   },
 });
 
-// Read stored JSON safely
+// Safely read JSON from storage
 const readObject = (key) => {
   try {
     if (typeof window === "undefined") return {};
-
     return JSON.parse(localStorage.getItem(key) || "{}");
   } catch {
     return {};
   }
 };
 
-// Admin API key
+// ADMIN API KEY
 export const getAdminKey = () => {
   if (typeof window === "undefined") return "";
 
+  // Prefer the key saved most recently by AdminPayments.
   return (
-    localStorage.getItem("adminApiKey") ||
     localStorage.getItem("adminKey") ||
+    localStorage.getItem("adminApiKey") ||
     ""
   ).trim();
 };
 
-// Customer email
+// ADMIN HEADERS
+const adminHeaders = (key = getAdminKey()) => {
+  const value = (key || "").trim();
+
+  if (!value) {
+    throw new Error("Admin API key is missing. Open Payment Settings and enter your key.");
+  }
+
+  return {
+    "X-Admin-Key": value,
+  };
+};
+
+// CUSTOMER EMAIL
 export const getCustomerEmail = () => {
   if (typeof window === "undefined") return "";
 
@@ -50,7 +63,7 @@ export const getCustomerEmail = () => {
   );
 };
 
-// Owner email
+// OWNER EMAIL
 export const getOwnerEmail = () => {
   if (typeof window === "undefined") return "";
 
@@ -68,12 +81,7 @@ export const getOwnerEmail = () => {
   );
 };
 
-// Admin request headers
-const adminHeaders = (key = getAdminKey()) => ({
-  "X-Admin-Key": (key || "").trim(),
-});
-
-// Payment settings
+// PAYMENT SETTINGS
 export const getSettings = () =>
   api.get("/payment-settings");
 
@@ -82,17 +90,17 @@ export const saveSettings = (data, key = getAdminKey()) =>
     headers: adminHeaders(key),
   });
 
-// Owner profile
+// OWNER PROFILE
 export const getOwnerProfile = (email) =>
   api.get(
     `/owners/profile/email/${encodeURIComponent(email)}`
   );
 
-// Create payment
+// CREATE PAYMENT
 export const createPayment = (data) =>
   api.post("/payments/create-order", data);
 
-// Customer payments
+// CUSTOMER PAYMENTS
 export const getCustomerPayments = (
   email = getCustomerEmail()
 ) =>
@@ -100,13 +108,13 @@ export const getCustomerPayments = (
     params: { email },
   });
 
-// Admin payments
+// ADMIN PAYMENTS
 export const getAdminPayments = (key = getAdminKey()) =>
   api.get("/admin/payments", {
     headers: adminHeaders(key),
   });
 
-// Verify payment
+// VERIFY CUSTOMER PAYMENT
 export const verifyPayment = (
   id,
   key = getAdminKey()
@@ -119,7 +127,7 @@ export const verifyPayment = (
     }
   );
 
-// Owner marks order delivered
+// OWNER MARKS DELIVERED
 export const markDelivered = (
   id,
   ownerEmail = getOwnerEmail()
@@ -132,7 +140,7 @@ export const markDelivered = (
     }
   );
 
-// Customer confirms payment received
+// CUSTOMER CONFIRMS RECEIPT
 export const confirmReceived = (
   id,
   email = getCustomerEmail()
@@ -145,7 +153,7 @@ export const confirmReceived = (
     }
   );
 
-// Admin marks owner payout completed
+// ADMIN RECORDS OWNER PAYOUT
 export const markOwnerPaid = (
   id,
   transactionId,
@@ -159,7 +167,7 @@ export const markOwnerPaid = (
     }
   );
 
-// Owner confirms money received
+// OWNER CONFIRMS MONEY RECEIVED
 export const confirmOwnerMoneyReceived = (
   id,
   ownerEmail = getOwnerEmail()
@@ -172,7 +180,7 @@ export const confirmOwnerMoneyReceived = (
     }
   );
 
-// Owner payments
+// OWNER PAYMENTS
 export const getOwnerPayments = (
   ownerEmail = getOwnerEmail()
 ) =>
@@ -180,12 +188,15 @@ export const getOwnerPayments = (
     params: { ownerEmail },
   });
 
-// Error handling
+// ERROR MESSAGE
 export const errorMessage = (error) => {
   return (
     error?.response?.data?.message ||
     error?.response?.data?.error ||
     error?.response?.data?.detail ||
+    (typeof error?.response?.data === "string"
+      ? error.response.data
+      : null) ||
     error?.message ||
     "Something went wrong. Please try again."
   );

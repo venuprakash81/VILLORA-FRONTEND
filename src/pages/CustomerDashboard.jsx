@@ -402,14 +402,7 @@ function CustomerDashboard() {
 
         {/* NAVIGATION */}
         <nav className="vilora-navigation">
-          <Link
-            to="/customer/dashboard"
-            className="vilora-nav-home"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <LayoutDashboard size={19} />
-            <span>Dashboard Home</span>
-          </Link>
+         
 
           {customerPages.map(({ name, path, icon: Icon }) => (
             <Link

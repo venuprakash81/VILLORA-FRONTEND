@@ -28,8 +28,8 @@ import {
 
 import "./MyOrders.css";
 
-const API = "http://localhost:8081/api/orders";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api/orders";
+const SERVER = "https://villora-backend.onrender.com";
 
 const ADDITIONAL_CHARGE_PERCENT = 10;
 

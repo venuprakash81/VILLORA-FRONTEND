@@ -33,7 +33,7 @@ import "./CustomerPayment.css";
 
 const ADDITIONAL_CHARGE_PERCENT = 10;
 
-const SERVER = "http://localhost:8081";
+const SERVER = "https://villora-backend.onrender.com";
 
 const readStoredObject = (key) => {
   try {

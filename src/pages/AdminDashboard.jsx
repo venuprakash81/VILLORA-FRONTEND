@@ -20,8 +20,8 @@ import {
 
 import "./AdminDashboard.css";
 
-const API = "http://localhost:8081/api";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api";
+const SERVER = "https://villora-backend.onrender.com";
 
 const menuItems = [
   { name: "Customers", icon: Users, path: "/admin/customers" },

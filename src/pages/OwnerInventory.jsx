@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import "./OwnerInventory.css";
 
-const API = "http://localhost:8081/api";
+const API = "https://villora-backend.onrender.com/api";
 const LOW_STOCK_LIMIT = 5;
 
 const getStock = (product) => Math.max(0, Number(product.stock ?? 0));

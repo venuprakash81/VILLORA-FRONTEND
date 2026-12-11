@@ -22,8 +22,8 @@ import {
 
 import "./CustomerDashboard.css";
 
-const API = "http://localhost:8081/api/products/all";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api/products/all";
+const SERVER = "https://villora-backend.onrender.com";
 
 const ADDITIONAL_CHARGE_PERCENT = 10;
 

@@ -30,7 +30,7 @@ import "leaflet/dist/leaflet.css";
 import "./CustomerRegister.css";
 
 // Correct backend API URL
-const API = "http://localhost:8081/api/customers/register";
+const API = "https://villora-backend.onrender.com/api/customers/register";
 
 // Leaflet marker icon
 const markerIcon = new L.Icon({

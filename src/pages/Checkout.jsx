@@ -41,9 +41,6 @@ function Checkout() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
 
-  // ONLINE PAYMENT IS ALWAYS SELECTED
-  const [paymentMethod] = useState(PAYMENT_METHOD);
-
   const [instructions, setInstructions] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -62,7 +59,8 @@ function Checkout() {
         : null;
 
       const savedCartText =
-        (customerCartKey && localStorage.getItem(customerCartKey)) ||
+        (customerCartKey &&
+          localStorage.getItem(customerCartKey)) ||
         localStorage.getItem("viloraCart") ||
         "[]";
 
@@ -71,11 +69,15 @@ function Checkout() {
       const navigationCart = location.state?.cart;
 
       const selectedCart =
-        Array.isArray(navigationCart) && navigationCart.length > 0
+        Array.isArray(navigationCart) &&
+        navigationCart.length > 0
           ? navigationCart
           : savedCart;
 
-      setCart(Array.isArray(selectedCart) ? selectedCart : []);
+      setCart(
+        Array.isArray(selectedCart) ? selectedCart : []
+      );
+
       setCustomer(savedCustomer);
 
       if (savedCustomer) {
@@ -116,13 +118,15 @@ function Checkout() {
   // ORIGINAL PRODUCT SUBTOTAL
   const subtotal = useMemo(() => {
     return Number(
-      cart.reduce(
-        (sum, item) =>
-          sum +
-          Number(item.price || 0) *
-          Number(item.quantity || 0),
-        0
-      ).toFixed(2)
+      cart
+        .reduce(
+          (sum, item) =>
+            sum +
+            Number(item.price || 0) *
+              Number(item.quantity || 0),
+          0
+        )
+        .toFixed(2)
     );
   }, [cart]);
 
@@ -303,12 +307,10 @@ function Checkout() {
           ADDITIONAL_CHARGE_PERCENT,
 
         additionalCharge: serverAdditionalCharge,
-
         deliveryCharge,
 
         totalAmount: serverFinalTotal,
 
-        // Used by the payment page
         paymentStatus: "PENDING",
         paymentMode: "ONLINE_UPI"
       };
@@ -320,6 +322,7 @@ function Checkout() {
 
       // CLEAR CART AFTER SUCCESSFUL ORDER CREATION
       localStorage.removeItem("viloraCart");
+
       localStorage.removeItem(
         `viloraCart_${customerId}`
       );
@@ -626,7 +629,6 @@ function Checkout() {
               <div className="vc-order-items">
 
                 {cart.map((item) => {
-
                   const originalUnitPrice = Number(
                     item.price || 0
                   );
@@ -736,13 +738,11 @@ function Checkout() {
                 disabled={loading || total < 1}
                 onClick={placeOrder}
               >
-
                 {loading
                   ? "Creating Order..."
                   : "Continue to Online Payment"}
 
                 <CreditCard size={19} />
-
               </button>
 
               <div className="vc-secure-note">

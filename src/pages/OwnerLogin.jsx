@@ -16,7 +16,7 @@ import {
 
 import "./OwnerLogin.css";
 
-const API = "http://localhost:8081/api/owners/login";
+const API = "https://villora-backend.onrender.com/api/owners/login";
 
 function OwnerLogin() {
   const navigate = useNavigate();

@@ -23,8 +23,8 @@ import {
 
 import "./CustomerSettings.css";
 
-const API = "http://localhost:8081/api/customers";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api/customers";
+const SERVER = "https://villora-backend.onrender.com";
 
 function CustomerSettings() {
   const navigate = useNavigate();

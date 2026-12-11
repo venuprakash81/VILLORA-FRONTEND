@@ -18,8 +18,8 @@ import {
 
 import "./AllCustomers.css";
 
-const API = "http://localhost:8081/api/customers";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api/customers";
+const SERVER = "https://villora-backend.onrender.com";
 
 function AllCustomers() {
   const [customers, setCustomers] = useState([]);

@@ -2,7 +2,7 @@ import axios from "axios";
 
 const API_BASE =
   (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_BASE) ||
-  "http://localhost:8081/api";
+  "https://villora-backend.onrender.com/api";
 
 const api = axios.create({
   baseURL: API_BASE,

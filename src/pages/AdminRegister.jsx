@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import "./AdminRegister.css";
 
-const API = "http://localhost:8081/api/admin";
+const API = "https://villora-backend.onrender.com/api/admin";
 
 function AdminRegister() {
   const [form, setForm] = useState({

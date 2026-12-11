@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import "./Payment.css";
 
-const API = "http://localhost:8081/api";
+const API = "https://villora-backend.onrender.com/api";
 
 function Payment() {
   const navigate = useNavigate();

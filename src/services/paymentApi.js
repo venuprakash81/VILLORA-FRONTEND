@@ -1,14 +1,12 @@
 
 import axios from "axios";
 
-// Backend API URL
 const API_BASE =
   (typeof process !== "undefined" &&
     process.env &&
     process.env.REACT_APP_API_BASE) ||
   "https://villora-backend.onrender.com/api";
 
-// Axios instance
 const api = axios.create({
   baseURL: API_BASE,
   headers: {
@@ -16,31 +14,38 @@ const api = axios.create({
   },
 });
 
-// Safely read JSON from localStorage
+// Read stored JSON safely
 const readObject = (key) => {
   try {
     if (typeof window === "undefined") return {};
+
     return JSON.parse(localStorage.getItem(key) || "{}");
   } catch {
     return {};
   }
 };
 
-// Admin key must be configured by the admin.
-// Do not hardcode your backend secret in frontend source code.
+// Admin API key
 export const getAdminKey = () => {
   if (typeof window === "undefined") return "";
-  return localStorage.getItem("adminApiKey") || "";
+
+  return (
+    localStorage.getItem("adminApiKey") ||
+    localStorage.getItem("adminKey") ||
+    ""
+  ).trim();
 };
 
 // Customer email
 export const getCustomerEmail = () => {
   if (typeof window === "undefined") return "";
 
+  const customer = readObject("customer");
+
   return (
     localStorage.getItem("customerEmail") ||
-    readObject("customer").email ||
-    readObject("user").email ||
+    customer.email ||
+    customer.customerEmail ||
     ""
   );
 };
@@ -49,26 +54,24 @@ export const getCustomerEmail = () => {
 export const getOwnerEmail = () => {
   if (typeof window === "undefined") return "";
 
-  const readSession = (key) => {
-    try {
-      return JSON.parse(sessionStorage.getItem(key) || "{}");
-    } catch {
-      return {};
-    }
-  };
+  const owner = readObject("ownerInfo");
+  const ownerUser = readObject("owner");
 
   return (
     localStorage.getItem("ownerEmail") ||
-    readObject("ownerInfo").email ||
-    readObject("ownerInfo").ownerEmail ||
-    readSession("ownerInfo").email ||
-    readSession("ownerInfo").ownerEmail ||
-    readObject("owner").email ||
-    readObject("owner").ownerEmail ||
-    readObject("user").email ||
+    sessionStorage.getItem("ownerEmail") ||
+    owner.email ||
+    owner.ownerEmail ||
+    ownerUser.email ||
+    ownerUser.ownerEmail ||
     ""
   );
 };
+
+// Admin request headers
+const adminHeaders = (key = getAdminKey()) => ({
+  "X-Admin-Key": (key || "").trim(),
+});
 
 // Payment settings
 export const getSettings = () =>
@@ -76,9 +79,7 @@ export const getSettings = () =>
 
 export const saveSettings = (data, key = getAdminKey()) =>
   api.put("/admin/payment-settings", data, {
-    headers: {
-      "X-Admin-Key": key,
-    },
+    headers: adminHeaders(key),
   });
 
 // Owner profile
@@ -87,33 +88,34 @@ export const getOwnerProfile = (email) =>
     `/owners/profile/email/${encodeURIComponent(email)}`
   );
 
-// Create customer payment
+// Create payment
 export const createPayment = (data) =>
   api.post("/payments/create-order", data);
 
-// Customer payment records
-export const getCustomerPayments = (email = getCustomerEmail()) =>
+// Customer payments
+export const getCustomerPayments = (
+  email = getCustomerEmail()
+) =>
   api.get("/customer/payments", {
     params: { email },
   });
 
-// Admin payment records
+// Admin payments
 export const getAdminPayments = (key = getAdminKey()) =>
   api.get("/admin/payments", {
-    headers: {
-      "X-Admin-Key": key,
-    },
+    headers: adminHeaders(key),
   });
 
-// Admin verifies customer payment
-export const verifyPayment = (id, key = getAdminKey()) =>
+// Verify payment
+export const verifyPayment = (
+  id,
+  key = getAdminKey()
+) =>
   api.post(
     `/admin/payments/${id}/verify`,
     {},
     {
-      headers: {
-        "X-Admin-Key": key,
-      },
+      headers: adminHeaders(key),
     }
   );
 
@@ -130,7 +132,7 @@ export const markDelivered = (
     }
   );
 
-// Customer confirms order received
+// Customer confirms payment received
 export const confirmReceived = (
   id,
   email = getCustomerEmail()
@@ -143,7 +145,7 @@ export const confirmReceived = (
     }
   );
 
-// Admin records owner payout after actual UPI/bank transfer
+// Admin marks owner payout completed
 export const markOwnerPaid = (
   id,
   transactionId,
@@ -153,13 +155,11 @@ export const markOwnerPaid = (
     `/admin/payments/${id}/payout`,
     { transactionId },
     {
-      headers: {
-        "X-Admin-Key": key,
-      },
+      headers: adminHeaders(key),
     }
   );
 
-// Owner confirms receiving the payout
+// Owner confirms money received
 export const confirmOwnerMoneyReceived = (
   id,
   ownerEmail = getOwnerEmail()
@@ -172,7 +172,7 @@ export const confirmOwnerMoneyReceived = (
     }
   );
 
-// Owner payment records
+// Owner payments
 export const getOwnerPayments = (
   ownerEmail = getOwnerEmail()
 ) =>
@@ -180,23 +180,14 @@ export const getOwnerPayments = (
     params: { ownerEmail },
   });
 
-// Common error handler
+// Error handling
 export const errorMessage = (error) => {
-  const data = error?.response?.data;
-
-  if (Array.isArray(data)) {
-    return data.join(" | ");
-  }
-
-  if (typeof data === "string" && data.trim()) {
-    return data;
-  }
-
   return (
-    data?.message ||
-    data?.error ||
+    error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    error?.response?.data?.detail ||
     error?.message ||
-    "Request failed. Please try again."
+    "Something went wrong. Please try again."
   );
 };
 

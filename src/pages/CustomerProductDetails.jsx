@@ -19,7 +19,7 @@ import {
 
 import "./CustomerProductDetails.css";
 
-const SERVER = "http://localhost:8081";
+const SERVER = "https://villora-backend.onrender.com";
 const ADDITIONAL_CHARGE_PERCENT = 10;
 
 // FINAL PRICE INCLUDING 10%

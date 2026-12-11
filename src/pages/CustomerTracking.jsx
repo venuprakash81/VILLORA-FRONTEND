@@ -13,7 +13,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png"
 });
 
-const API = "http://localhost:8081/api";
+const API = "https://villora-backend.onrender.com/api";
 
 export default function CustomerTracking() {
   const { id } = useParams();

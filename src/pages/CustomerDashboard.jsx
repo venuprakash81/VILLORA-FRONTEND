@@ -17,7 +17,7 @@ import {
   ChevronRight,
   MapPin,
   ShoppingBag,
-  LayoutDashboard
+  
 } from "lucide-react";
 
 import "./CustomerDashboard.css";
@@ -536,36 +536,7 @@ function CustomerDashboard() {
             </div>
           </section>
 
-          {/* QUICK ACCESS */}
-          <section className="vilora-quick-section">
-            <div className="vilora-heading">
-              <div>
-                <h2>Quick Access</h2>
-                <p>Manage your shopping activities</p>
-              </div>
-            </div>
-
-            <div className="vilora-quick-grid">
-              {customerPages.map(({ name, path, icon: Icon }) => (
-                <button
-                  key={path}
-                  onClick={() => navigate(path)}
-                  className="vilora-quick-card"
-                >
-                  <div className="quick-icon">
-                    <Icon size={24} />
-                  </div>
-
-                  <span>{name}</span>
-
-                  <ChevronRight
-                    size={16}
-                    className="quick-arrow"
-                  />
-                </button>
-              ))}
-            </div>
-          </section>
+         
 
           {/* CATEGORIES */}
           <section className="vilora-section">

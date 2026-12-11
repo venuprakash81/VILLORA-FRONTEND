@@ -3,7 +3,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useState
+  useState,
 } from "react";
 
 import {
@@ -23,12 +23,10 @@ import {
   Package,
   Truck,
   UserRound,
-  
   FileText,
   QrCode,
   Copy,
   Save,
-  
 } from "lucide-react";
 
 import {
@@ -38,7 +36,7 @@ import {
   getAdminPayments,
   verifyPayment,
   markOwnerPaid,
-  errorMessage
+  errorMessage,
 } from "../services/paymentApi";
 
 import "./AdminPayments.css";
@@ -47,7 +45,7 @@ const money = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   }).format(Number(value || 0));
 
 const formatDate = (value) => {
@@ -59,7 +57,7 @@ const formatDate = (value) => {
 
   return date.toLocaleString("en-IN", {
     dateStyle: "medium",
-    timeStyle: "short"
+    timeStyle: "short",
   });
 };
 
@@ -70,7 +68,7 @@ const getStatusLabel = (status) => {
     OWNER_DELIVERED: "Delivered",
     CUSTOMER_RECEIVED: "Customer received",
     OWNER_PAID: "Owner paid",
-    OWNER_MONEY_RECEIVED: "Payout completed"
+    OWNER_MONEY_RECEIVED: "Payout completed",
   };
 
   return labels[status] || status || "Unknown";
@@ -83,23 +81,20 @@ const getStatusClass = (status) => {
     OWNER_DELIVERED: "delivered",
     CUSTOMER_RECEIVED: "received",
     OWNER_PAID: "paid",
-    OWNER_MONEY_RECEIVED: "completed"
+    OWNER_MONEY_RECEIVED: "completed",
   };
 
   return classes[status] || "unknown";
 };
 
-const isPaymentVerified = (payment) => {
-  const verifiedStatuses = [
+const isPaymentVerified = (payment) =>
+  [
     "ORDER_CONFIRMED",
     "OWNER_DELIVERED",
     "CUSTOMER_RECEIVED",
     "OWNER_PAID",
-    "OWNER_MONEY_RECEIVED"
-  ];
-
-  return verifiedStatuses.includes(payment?.status);
-};
+    "OWNER_MONEY_RECEIVED",
+  ].includes(payment?.status);
 
 const canVerifyPayment = (payment) =>
   payment?.status === "WAITING_ADMIN_VERIFICATION";
@@ -136,96 +131,129 @@ const getPaymentsArray = (response) => {
   return [];
 };
 
-const getSettingsObject = (response) => {
-  if (response?.data && !Array.isArray(response.data)) {
-    return response.data;
-  }
-
-  return response || {};
-};
+const getSettingsObject = (response) =>
+  response?.data && !Array.isArray(response.data)
+    ? response.data
+    : response || {};
 
 export default function AdminPayments() {
-  const [adminKey, setAdminKey] = useState(
-    () => getAdminKey?.() || localStorage.getItem("adminKey") || ""
-  );
+  const [adminKey, setAdminKey] = useState(() => getAdminKey());
 
   const [settings, setSettings] = useState({
     adminUpiId: "",
     adminQrImage: "",
-    payeeName: ""
+    payeeName: "",
   });
 
   const [payments, setPayments] = useState([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
-  const [showPaymentSettings, setShowPaymentSettings] = useState(false);
+  const [showPaymentSettings, setShowPaymentSettings] =
+    useState(false);
+
   const [selectedPayment, setSelectedPayment] = useState(null);
 
   const [transactionIds, setTransactionIds] = useState({});
+
   const [message, setMessage] = useState({
     type: "",
-    text: ""
+    text: "",
   });
 
   const [qrFileName, setQrFileName] = useState("");
 
-  const showMessage = (type, text) => {
+  const showMessage = useCallback((type, text) => {
     setMessage({ type, text });
+  }, []);
 
-    window.setTimeout(() => {
-      setMessage({ type: "", text: "" });
-    }, 4500);
-  };
+  // LOAD PAYMENT DATA
+  const loadPayments = useCallback(
+    async (showLoader = true) => {
+      const key = adminKey.trim();
 
-  const loadPayments = useCallback(async (showLoader = true) => {
-    if (showLoader) setLoading(true);
+      if (!key) {
+        setLoading(false);
+        setPayments([]);
+        return;
+      }
 
-    try {
-      const [settingsResponse, paymentsResponse] = await Promise.all([
-        getSettings(),
-        getAdminPayments(adminKey)
-      ]);
+      if (showLoader) setLoading(true);
 
-      const loadedSettings = getSettingsObject(settingsResponse);
+      try {
+        const [settingsResponse, paymentsResponse] =
+          await Promise.all([
+            getSettings(),
+            getAdminPayments(key),
+          ]);
 
-      setSettings({
-        adminUpiId: loadedSettings?.adminUpiId || "",
-        adminQrImage: loadedSettings?.adminQrImage || "",
-        payeeName: loadedSettings?.payeeName || ""
-      });
+        const loadedSettings =
+          getSettingsObject(settingsResponse);
 
-      const paymentList = getPaymentsArray(paymentsResponse);
+        setSettings({
+          adminUpiId: loadedSettings.adminUpiId || "",
+          adminQrImage: loadedSettings.adminQrImage || "",
+          payeeName: loadedSettings.payeeName || "",
+        });
 
-      setPayments(paymentList);
+        const paymentList =
+          getPaymentsArray(paymentsResponse);
 
-      setSelectedPayment((current) => {
-        if (!current) return null;
+        setPayments(paymentList);
 
-        const currentId = getPaymentId(current);
+        setSelectedPayment((current) => {
+          if (!current) return null;
 
-        return (
-          paymentList.find(
-            (payment) => String(getPaymentId(payment)) === String(currentId)
-          ) || current
-        );
-      });
-    } catch (error) {
-      showMessage(
-        "error",
-        errorMessage?.(error) || error?.message || "Unable to load payment data."
-      );
-    } finally {
-      if (showLoader) setLoading(false);
-    }
-  }, [adminKey]);
+          const currentId = getPaymentId(current);
 
+          return (
+            paymentList.find(
+              (payment) =>
+                String(getPaymentId(payment)) ===
+                String(currentId)
+            ) || current
+          );
+        });
+      } catch (error) {
+        const status = error?.response?.status;
+
+        if (status === 401) {
+          showMessage(
+            "error",
+            "Unauthorized: Your Admin API Key was rejected. Check the Render ADMIN_API_KEY setting."
+          );
+        } else if (status === 403) {
+          showMessage(
+            "error",
+            "Access forbidden. Check your backend authentication."
+          );
+        } else {
+          showMessage(
+            "error",
+            errorMessage(error) ||
+              "Unable to load payment data."
+          );
+        }
+      } finally {
+        if (showLoader) setLoading(false);
+      }
+    },
+    [adminKey, showMessage]
+  );
+
+  // INITIAL LOAD AND REFRESH
   useEffect(() => {
+    if (!adminKey.trim()) {
+      setLoading(false);
+      setPayments([]);
+      return undefined;
+    }
+
     loadPayments(true);
 
     const interval = window.setInterval(() => {
@@ -233,8 +261,9 @@ export default function AdminPayments() {
     }, 15000);
 
     return () => window.clearInterval(interval);
-  }, [loadPayments]);
+  }, [adminKey, loadPayments]);
 
+  // SUMMARY
   const pendingCount = useMemo(
     () => payments.filter(canVerifyPayment).length,
     [payments]
@@ -248,7 +277,8 @@ export default function AdminPayments() {
   const completedCount = useMemo(
     () =>
       payments.filter(
-        (payment) => payment.status === "OWNER_MONEY_RECEIVED"
+        (payment) =>
+          payment.status === "OWNER_MONEY_RECEIVED"
       ).length,
     [payments]
   );
@@ -256,12 +286,14 @@ export default function AdminPayments() {
   const totalAmount = useMemo(
     () =>
       payments.reduce(
-        (total, payment) => total + Number(getOrderAmount(payment) || 0),
+        (total, payment) =>
+          total + Number(getOrderAmount(payment) || 0),
         0
       ),
     [payments]
   );
 
+  // SEARCH AND FILTER
   const filteredPayments = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -277,42 +309,46 @@ export default function AdminPayments() {
           payment.ownerEmail,
           payment.customerTransactionId,
           payment.ownerPayoutTransactionId,
-          payment.ownerUpiId
+          payment.ownerUpiId,
         ]
           .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(query));
+          .some((value) =>
+            String(value).toLowerCase().includes(query)
+          );
 
       const matchesStatus =
-        statusFilter === "ALL" || payment.status === statusFilter;
+        statusFilter === "ALL" ||
+        payment.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
   }, [payments, search, statusFilter]);
 
-  const handleAdminKeyChange = (value) => {
-    setAdminKey(value);
-  };
-
+  // SETTINGS
   const handleSettingsChange = (field, value) => {
     setSettings((previous) => ({
       ...previous,
-      [field]: value
+      [field]: value,
     }));
   };
 
+  // QR UPLOAD
   const handleQrUpload = (event) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showMessage("error", "Please select a valid image file.");
+      showMessage("error", "Please select a valid image.");
       event.target.value = "";
       return;
     }
 
     if (file.size > 1024 * 1024) {
-      showMessage("error", "QR image must be smaller than 1 MB.");
+      showMessage(
+        "error",
+        "QR image must be smaller than 1 MB."
+      );
       event.target.value = "";
       return;
     }
@@ -324,32 +360,41 @@ export default function AdminPayments() {
     reader.onload = () => {
       setSettings((previous) => ({
         ...previous,
-        adminQrImage: reader.result
+        adminQrImage: reader.result,
       }));
     };
 
     reader.onerror = () => {
-      showMessage("error", "Unable to read the selected QR image.");
+      showMessage(
+        "error",
+        "Unable to read the QR image."
+      );
     };
 
     reader.readAsDataURL(file);
   };
 
+  // SAVE SETTINGS AND ADMIN KEY
   const handleSaveSettings = async (event) => {
     event.preventDefault();
 
-    if (!adminKey.trim()) {
-      showMessage("error", "Please enter the Admin API Key.");
+    const key = adminKey.trim();
+
+    if (!key) {
+      showMessage(
+        "error",
+        "Please enter the Admin API Key."
+      );
       return;
     }
 
     if (!settings.adminUpiId.trim()) {
-      showMessage("error", "Please enter the Admin UPI ID.");
+      showMessage("error", "Please enter Admin UPI ID.");
       return;
     }
 
     if (!settings.payeeName.trim()) {
-      showMessage("error", "Please enter the payee name.");
+      showMessage("error", "Please enter payee name.");
       return;
     }
 
@@ -360,27 +405,44 @@ export default function AdminPayments() {
         {
           adminUpiId: settings.adminUpiId.trim(),
           adminQrImage: settings.adminQrImage,
-          payeeName: settings.payeeName.trim()
+          payeeName: settings.payeeName.trim(),
         },
-        adminKey
+        key
       );
 
-      localStorage.setItem("adminKey", adminKey);
+      // Save only after backend accepts the key.
+      localStorage.setItem("adminKey", key);
+      localStorage.setItem("adminApiKey", key);
 
-      showMessage("success", "Payment settings saved successfully.");
+      setAdminKey(key);
+
+      showMessage(
+        "success",
+        "Payment settings saved successfully."
+      );
+
       setShowPaymentSettings(false);
 
       await loadPayments(false);
     } catch (error) {
-      showMessage(
-        "error",
-        errorMessage?.(error) || error?.message || "Unable to save settings."
-      );
+      if (error?.response?.status === 401) {
+        showMessage(
+          "error",
+          "Invalid Admin API Key. Check that it matches Render ADMIN_API_KEY."
+        );
+      } else {
+        showMessage(
+          "error",
+          errorMessage(error) ||
+            "Unable to save payment settings."
+        );
+      }
     } finally {
       setSaving(false);
     }
   };
 
+  // VERIFY PAYMENT
   const handleVerifyPayment = async (payment) => {
     const paymentId = getPaymentId(payment);
 
@@ -390,15 +452,20 @@ export default function AdminPayments() {
     }
 
     if (!canVerifyPayment(payment)) {
-      showMessage("error", "This payment is already verified or cannot be verified.");
+      showMessage(
+        "error",
+        "This payment cannot be verified."
+      );
       return;
     }
 
-    const confirmed = window.confirm(
-      `Verify the customer payment for order ${payment.orderCode || paymentId}?`
-    );
-
-    if (!confirmed) return;
+    if (
+      !window.confirm(
+        `Verify customer payment for order ${payment.orderCode || paymentId}?`
+      )
+    ) {
+      return;
+    }
 
     setBusy(true);
 
@@ -407,58 +474,80 @@ export default function AdminPayments() {
 
       await loadPayments(false);
 
-      showMessage("success", "Payment verified successfully.");
+      showMessage(
+        "success",
+        "Payment verified successfully."
+      );
     } catch (error) {
       showMessage(
         "error",
-        errorMessage?.(error) || error?.message || "Payment verification failed."
+        errorMessage(error) ||
+          "Payment verification failed."
       );
     } finally {
       setBusy(false);
     }
   };
 
+  // OWNER PAYOUT
   const handleOwnerPayout = async (payment) => {
     const paymentId = getPaymentId(payment);
-    const transactionId = transactionIds[paymentId]?.trim();
+
+    const transactionId =
+      transactionIds[paymentId]?.trim();
 
     if (!transactionId) {
-      showMessage("error", "Enter the owner payout transaction ID.");
-      return;
-    }
-
-    if (payment.status !== "CUSTOMER_RECEIVED") {
       showMessage(
         "error",
-        "Owner payout is available only after the customer confirms receipt."
+        "Enter the owner payout transaction ID."
       );
       return;
     }
 
-    const confirmed = window.confirm(
-      `Confirm that ${money(getOwnerAmount(payment))} has been transferred to the owner?`
-    );
+    // This matches the PaymentController payout condition.
+    if (payment.status !== "OWNER_DELIVERED") {
+      showMessage(
+        "error",
+        "Owner payout is available after the owner delivers the order."
+      );
+      return;
+    }
 
-    if (!confirmed) return;
+    if (
+      !window.confirm(
+        `Confirm transfer of ${money(getOwnerAmount(payment))} to the owner?`
+      )
+    ) {
+      return;
+    }
 
     setBusy(true);
 
     try {
-      await markOwnerPaid(paymentId, transactionId, adminKey);
+      await markOwnerPaid(
+        paymentId,
+        transactionId,
+        adminKey
+      );
 
       await loadPayments(false);
 
-      showMessage("success", "Owner payout recorded successfully.");
+      showMessage(
+        "success",
+        "Owner payout recorded successfully."
+      );
     } catch (error) {
       showMessage(
         "error",
-        errorMessage?.(error) || error?.message || "Unable to record owner payout."
+        errorMessage(error) ||
+          "Unable to record owner payout."
       );
     } finally {
       setBusy(false);
     }
   };
 
+  // COPY
   const copyText = async (value) => {
     if (!value) return;
 
@@ -470,6 +559,10 @@ export default function AdminPayments() {
     }
   };
 
+  const closeSettings = () => {
+    if (!saving) setShowPaymentSettings(false);
+  };
+
   const openDetails = (payment) => {
     setSelectedPayment(payment);
   };
@@ -478,14 +571,10 @@ export default function AdminPayments() {
     setSelectedPayment(null);
   };
 
-  const closeSettings = () => {
-    if (!saving) setShowPaymentSettings(false);
-  };
-
   return (
     <div className="admin-payments-page">
 
-      {/* PAGE HEADER */}
+      {/* HEADER */}
       <div className="payments-page-header">
         <div className="payments-heading">
           <div className="payments-heading-icon">
@@ -494,7 +583,9 @@ export default function AdminPayments() {
 
           <div>
             <h1>Payment Management</h1>
-            <p>Manage customer payments, verification and owner payouts.</p>
+            <p>
+              Manage customer payments, verification and owner payouts.
+            </p>
           </div>
         </div>
 
@@ -512,7 +603,7 @@ export default function AdminPayments() {
             type="button"
             className="payment-refresh-btn"
             onClick={() => loadPayments(true)}
-            disabled={loading}
+            disabled={loading || !adminKey.trim()}
           >
             <RefreshCw
               size={17}
@@ -523,7 +614,7 @@ export default function AdminPayments() {
         </div>
       </div>
 
-      {/* NOTIFICATION */}
+      {/* MESSAGE */}
       {message.text && (
         <div className={`payment-alert ${message.type}`}>
           {message.type === "success" ? (
@@ -544,14 +635,12 @@ export default function AdminPayments() {
         </div>
       )}
 
-      {/* SUMMARY CARDS */}
+      {/* SUMMARY */}
       <div className="payment-summary-grid">
-
         <div className="payment-summary-card">
           <div className="summary-card-icon blue">
             <Wallet size={21} />
           </div>
-
           <div>
             <span>Total Transactions</span>
             <h2>{payments.length}</h2>
@@ -563,7 +652,6 @@ export default function AdminPayments() {
           <div className="summary-card-icon orange">
             <Clock size={21} />
           </div>
-
           <div>
             <span>Pending Verification</span>
             <h2>{pendingCount}</h2>
@@ -575,7 +663,6 @@ export default function AdminPayments() {
           <div className="summary-card-icon green">
             <ShieldCheck size={21} />
           </div>
-
           <div>
             <span>Verified Payments</span>
             <h2>{verifiedCount}</h2>
@@ -587,35 +674,33 @@ export default function AdminPayments() {
           <div className="summary-card-icon purple">
             <CheckCircle size={21} />
           </div>
-
           <div>
             <span>Completed Payouts</span>
             <h2>{completedCount}</h2>
             <small>Owner receipt confirmed</small>
           </div>
         </div>
-
       </div>
 
-      {/* TOTAL AMOUNT */}
+      {/* TOTAL */}
       <div className="payment-total-banner">
         <div className="payment-total-icon">
           <IndianRupee size={23} />
         </div>
-
         <div>
           <span>Total Order Payment Amount</span>
           <h2>{money(totalAmount)}</h2>
         </div>
       </div>
 
-      {/* TRANSACTION TABLE */}
+      {/* TRANSACTIONS */}
       <section className="payments-table-section">
-
         <div className="payments-table-header">
           <div>
             <h2>All Payment Transactions</h2>
-            <p>Review, verify and manage every payment transaction.</p>
+            <p>
+              Review, verify and manage every payment transaction.
+            </p>
           </div>
 
           <span className="transaction-count">
@@ -623,9 +708,7 @@ export default function AdminPayments() {
           </span>
         </div>
 
-        {/* SEARCH AND FILTER */}
         <div className="payments-toolbar">
-
           <div className="payment-search-box">
             <Search size={18} />
 
@@ -650,25 +733,48 @@ export default function AdminPayments() {
           <select
             className="payment-status-filter"
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            onChange={(event) =>
+              setStatusFilter(event.target.value)
+            }
           >
             <option value="ALL">All Statuses</option>
             <option value="WAITING_ADMIN_VERIFICATION">
               Waiting Verification
             </option>
-            <option value="ORDER_CONFIRMED">Payment Verified</option>
-            <option value="OWNER_DELIVERED">Owner Delivered</option>
-            <option value="CUSTOMER_RECEIVED">Customer Received</option>
+            <option value="ORDER_CONFIRMED">
+              Payment Verified
+            </option>
+            <option value="OWNER_DELIVERED">
+              Owner Delivered
+            </option>
+            <option value="CUSTOMER_RECEIVED">
+              Customer Received
+            </option>
             <option value="OWNER_PAID">Owner Paid</option>
-            <option value="OWNER_MONEY_RECEIVED">Payout Completed</option>
+            <option value="OWNER_MONEY_RECEIVED">
+              Payout Completed
+            </option>
           </select>
-
         </div>
 
-        {/* TABLE */}
         <div className="payments-table-wrapper">
-
-          {loading ? (
+          {!adminKey.trim() ? (
+            <div className="payments-empty-state">
+              <ShieldCheck size={35} />
+              <h3>Admin authentication required</h3>
+              <p>
+                Open Payment Settings and enter your Admin API Key.
+              </p>
+              <button
+                type="button"
+                className="payment-settings-top-btn"
+                onClick={() => setShowPaymentSettings(true)}
+              >
+                <Settings size={17} />
+                Enter Admin Key
+              </button>
+            </div>
+          ) : loading ? (
             <div className="payments-empty-state">
               <RefreshCw className="spin" size={28} />
               <h3>Loading payments...</h3>
@@ -678,7 +784,9 @@ export default function AdminPayments() {
             <div className="payments-empty-state">
               <FileText size={35} />
               <h3>No payment transactions found</h3>
-              <p>Payment records will appear here when available.</p>
+              <p>
+                Payment records will appear here when available.
+              </p>
             </div>
           ) : (
             <table className="payments-table">
@@ -704,13 +812,12 @@ export default function AdminPayments() {
 
                   return (
                     <tr key={paymentId || index}>
-
                       <td>
                         <div className="payment-order-cell">
                           <strong>
-                            {payment.orderCode || `PAY-${paymentId || index}`}
+                            {payment.orderCode ||
+                              `PAY-${paymentId || index}`}
                           </strong>
-
                           <small>
                             {formatDate(payment.createdAt)}
                           </small>
@@ -722,10 +829,13 @@ export default function AdminPayments() {
                           <div className="person-avatar customer-avatar">
                             <UserRound size={16} />
                           </div>
-
                           <div>
-                            <strong>{payment.customerName || "Customer"}</strong>
-                            <small>{payment.customerEmail || "—"}</small>
+                            <strong>
+                              {payment.customerName || "Customer"}
+                            </strong>
+                            <small>
+                              {payment.customerEmail || "—"}
+                            </small>
                           </div>
                         </div>
                       </td>
@@ -735,10 +845,13 @@ export default function AdminPayments() {
                           <div className="person-avatar owner-avatar">
                             <Package size={16} />
                           </div>
-
                           <div>
-                            <strong>{payment.ownerName || "Owner"}</strong>
-                            <small>{payment.ownerEmail || "—"}</small>
+                            <strong>
+                              {payment.ownerName || "Owner"}
+                            </strong>
+                            <small>
+                              {payment.ownerEmail || "—"}
+                            </small>
                           </div>
                         </div>
                       </td>
@@ -769,7 +882,6 @@ export default function AdminPayments() {
                             type="button"
                             className="verify-payment-btn verified"
                             disabled
-                            title="This payment has already been verified"
                           >
                             <CheckCircle size={15} />
                             Verified
@@ -779,7 +891,9 @@ export default function AdminPayments() {
                             type="button"
                             className="verify-payment-btn active"
                             disabled={busy}
-                            onClick={() => handleVerifyPayment(payment)}
+                            onClick={() =>
+                              handleVerifyPayment(payment)
+                            }
                           >
                             <ShieldCheck size={15} />
                             Verify Payment
@@ -802,14 +916,12 @@ export default function AdminPayments() {
                           View
                         </button>
                       </td>
-
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           )}
-
         </div>
       </section>
 
@@ -819,77 +931,33 @@ export default function AdminPayments() {
           <div className="instructions-icon">
             <AlertCircle size={21} />
           </div>
-
           <div>
             <h2>Payment Processing Instructions</h2>
-            <p>Follow the correct order of payment verification and payout.</p>
+            <p>
+              Follow the correct order of payment verification and payout.
+            </p>
           </div>
         </div>
 
         <div className="payment-instruction-list">
-
-          <div className="instruction-item">
-            <span className="instruction-number">01</span>
-            <div>
-              <strong>Customer Makes Payment</strong>
-              <p>
-                Customer pays using the configured Admin UPI ID or QR code.
-              </p>
+          {[
+            ["Customer Makes Payment", "Customer pays using the configured Admin UPI ID or QR code."],
+            ["Admin Verifies Payment", "Check the actual customer transaction and verify the payment."],
+            ["Owner Delivers the Order", "The owner delivers the order and updates delivery status."],
+            ["Customer Confirms Receipt", "Customer confirms that the order has been received."],
+            ["Admin Pays the Owner", "Transfer the owner's payable amount and record the payout transaction ID."],
+            ["Owner Confirms Receipt", "The owner confirms receipt of the payout."],
+          ].map(([title, description], index) => (
+            <div className="instruction-item" key={title}>
+              <span className="instruction-number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <strong>{title}</strong>
+                <p>{description}</p>
+              </div>
             </div>
-          </div>
-
-          <div className="instruction-item">
-            <span className="instruction-number">02</span>
-            <div>
-              <strong>Admin Verifies Payment</strong>
-              <p>
-                Check the customer transaction and verify the payment.
-                Once verified, the button becomes inactive.
-              </p>
-            </div>
-          </div>
-
-          <div className="instruction-item">
-            <span className="instruction-number">03</span>
-            <div>
-              <strong>Owner Delivers the Order</strong>
-              <p>
-                The owner delivers the order and updates the delivery status.
-              </p>
-            </div>
-          </div>
-
-          <div className="instruction-item">
-            <span className="instruction-number">04</span>
-            <div>
-              <strong>Customer Confirms Receipt</strong>
-              <p>
-                Customer confirms that the order has been received.
-              </p>
-            </div>
-          </div>
-
-          <div className="instruction-item">
-            <span className="instruction-number">05</span>
-            <div>
-              <strong>Admin Pays the Owner</strong>
-              <p>
-                Transfer the owner's payable amount and record the payout
-                transaction ID.
-              </p>
-            </div>
-          </div>
-
-          <div className="instruction-item">
-            <span className="instruction-number">06</span>
-            <div>
-              <strong>Owner Confirms Receipt</strong>
-              <p>
-                The owner confirms receipt of the payout to complete the process.
-              </p>
-            </div>
-          </div>
-
+          ))}
         </div>
       </section>
 
@@ -898,7 +966,9 @@ export default function AdminPayments() {
         <div
           className="payment-modal-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeSettings();
+            if (event.target === event.currentTarget) {
+              closeSettings();
+            }
           }}
         >
           <div
@@ -907,16 +977,18 @@ export default function AdminPayments() {
             aria-modal="true"
             aria-labelledby="payment-settings-title"
           >
-
             <div className="payment-modal-header">
               <div className="modal-heading-content">
                 <div className="modal-heading-icon">
                   <Settings size={21} />
                 </div>
-
                 <div>
-                  <h2 id="payment-settings-title">Payment Settings</h2>
-                  <p>Manage the payment destination for customer payments.</p>
+                  <h2 id="payment-settings-title">
+                    Payment Settings
+                  </h2>
+                  <p>
+                    Manage the payment destination for customer payments.
+                  </p>
                 </div>
               </div>
 
@@ -935,34 +1007,33 @@ export default function AdminPayments() {
               className="payment-settings-form"
               onSubmit={handleSaveSettings}
             >
-
               <div className="settings-field">
                 <label>Admin API Key</label>
-
                 <input
                   type="password"
                   value={adminKey}
                   onChange={(event) =>
-                    handleAdminKeyChange(event.target.value)
+                    setAdminKey(event.target.value)
                   }
-                  placeholder="Enter Admin API Key"
-                  autoComplete="off"
+                  placeholder="Enter new Admin API Key"
+                  autoComplete="new-password"
                   required
                 />
-
                 <small>
-                  Used to authorize admin payment operations.
+                  Must match the ADMIN_API_KEY configured on your backend.
                 </small>
               </div>
 
               <div className="settings-field">
                 <label>Payee Display Name</label>
-
                 <input
                   type="text"
                   value={settings.payeeName}
                   onChange={(event) =>
-                    handleSettingsChange("payeeName", event.target.value)
+                    handleSettingsChange(
+                      "payeeName",
+                      event.target.value
+                    )
                   }
                   placeholder="Enter payee name"
                   required
@@ -971,22 +1042,25 @@ export default function AdminPayments() {
 
               <div className="settings-field">
                 <label>Admin UPI ID</label>
-
                 <div className="upi-input-wrapper">
                   <input
                     type="text"
                     value={settings.adminUpiId}
                     onChange={(event) =>
-                      handleSettingsChange("adminUpiId", event.target.value)
+                      handleSettingsChange(
+                        "adminUpiId",
+                        event.target.value
+                      )
                     }
                     placeholder="example@upi"
                     required
                   />
-
                   {settings.adminUpiId && (
                     <button
                       type="button"
-                      onClick={() => copyText(settings.adminUpiId)}
+                      onClick={() =>
+                        copyText(settings.adminUpiId)
+                      }
                       title="Copy UPI ID"
                     >
                       <Copy size={17} />
@@ -997,14 +1071,12 @@ export default function AdminPayments() {
 
               <div className="settings-field">
                 <label>Admin QR Code</label>
-
                 <label className="qr-upload-area">
                   <Upload size={22} />
                   <strong>Upload QR Code</strong>
                   <span>
                     PNG, JPG or WEBP. Maximum file size: 1 MB.
                   </span>
-
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -1038,7 +1110,7 @@ export default function AdminPayments() {
                     onClick={() => {
                       setSettings((previous) => ({
                         ...previous,
-                        adminQrImage: ""
+                        adminQrImage: "",
                       }));
                       setQrFileName("");
                     }}
@@ -1051,23 +1123,19 @@ export default function AdminPayments() {
 
               <div className="settings-transaction-info">
                 <h3>Transaction Overview</h3>
-
                 <div className="settings-info-grid">
                   <div>
                     <span>Total Transactions</span>
                     <strong>{payments.length}</strong>
                   </div>
-
                   <div>
                     <span>Pending Verification</span>
                     <strong>{pendingCount}</strong>
                   </div>
-
                   <div>
                     <span>Verified Payments</span>
                     <strong>{verifiedCount}</strong>
                   </div>
-
                   <div>
                     <span>Completed Payouts</span>
                     <strong>{completedCount}</strong>
@@ -1103,7 +1171,6 @@ export default function AdminPayments() {
                   )}
                 </button>
               </div>
-
             </form>
           </div>
         </div>
@@ -1114,7 +1181,9 @@ export default function AdminPayments() {
         <div
           className="payment-modal-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeDetails();
+            if (event.target === event.currentTarget) {
+              closeDetails();
+            }
           }}
         >
           <div
@@ -1123,17 +1192,18 @@ export default function AdminPayments() {
             aria-modal="true"
             aria-labelledby="payment-details-title"
           >
-
             <div className="payment-modal-header">
               <div className="modal-heading-content">
                 <div className="modal-heading-icon">
                   <FileText size={21} />
                 </div>
-
                 <div>
-                  <h2 id="payment-details-title">Payment Transaction Details</h2>
+                  <h2 id="payment-details-title">
+                    Payment Transaction Details
+                  </h2>
                   <p>
-                    Order: {selectedPayment.orderCode || getPaymentId(selectedPayment)}
+                    Order: {selectedPayment.orderCode ||
+                      getPaymentId(selectedPayment)}
                   </p>
                 </div>
               </div>
@@ -1149,10 +1219,8 @@ export default function AdminPayments() {
             </div>
 
             <div className="payment-details-content">
-
               <div className="details-status-row">
                 <span>Current Payment Status</span>
-
                 <span
                   className={`payment-status-badge ${getStatusClass(selectedPayment.status)}`}
                 >
@@ -1165,28 +1233,31 @@ export default function AdminPayments() {
                   <Package size={17} />
                   Order Information
                 </h3>
-
                 <div className="details-grid">
                   <div>
                     <span>Order ID</span>
                     <strong>
-                      {selectedPayment.orderCode || getPaymentId(selectedPayment) || "—"}
+                      {selectedPayment.orderCode ||
+                        getPaymentId(selectedPayment) || "—"}
                     </strong>
                   </div>
-
                   <div>
                     <span>Payment Record ID</span>
-                    <strong>{getPaymentId(selectedPayment) || "—"}</strong>
+                    <strong>
+                      {getPaymentId(selectedPayment) || "—"}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Order Date</span>
-                    <strong>{formatDate(selectedPayment.createdAt)}</strong>
+                    <strong>
+                      {formatDate(selectedPayment.createdAt)}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Order Status</span>
-                    <strong>{selectedPayment.orderStatus || "—"}</strong>
+                    <strong>
+                      {selectedPayment.orderStatus || "—"}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -1196,16 +1267,18 @@ export default function AdminPayments() {
                   <UserRound size={17} />
                   Customer Information
                 </h3>
-
                 <div className="details-grid">
                   <div>
                     <span>Customer Name</span>
-                    <strong>{selectedPayment.customerName || "—"}</strong>
+                    <strong>
+                      {selectedPayment.customerName || "—"}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Customer Email</span>
-                    <strong>{selectedPayment.customerEmail || "—"}</strong>
+                    <strong>
+                      {selectedPayment.customerEmail || "—"}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -1215,21 +1288,24 @@ export default function AdminPayments() {
                   <Truck size={17} />
                   Owner Information
                 </h3>
-
                 <div className="details-grid">
                   <div>
                     <span>Owner Name</span>
-                    <strong>{selectedPayment.ownerName || "—"}</strong>
+                    <strong>
+                      {selectedPayment.ownerName || "—"}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Owner Email</span>
-                    <strong>{selectedPayment.ownerEmail || "—"}</strong>
+                    <strong>
+                      {selectedPayment.ownerEmail || "—"}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Owner UPI ID</span>
-                    <strong>{selectedPayment.ownerUpiId || "—"}</strong>
+                    <strong>
+                      {selectedPayment.ownerUpiId || "—"}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -1239,25 +1315,25 @@ export default function AdminPayments() {
                   <CreditCard size={17} />
                   Customer Payment Transaction
                 </h3>
-
                 <div className="details-grid">
                   <div>
                     <span>Customer Transaction ID</span>
                     <strong className="transaction-id-value">
-                      {selectedPayment.customerTransactionId || "Not provided"}
+                      {selectedPayment.customerTransactionId ||
+                        "Not provided"}
                     </strong>
                   </div>
-
                   <div>
                     <span>Payment Method</span>
                     <strong>
                       {selectedPayment.paymentMethod || "UPI"}
                     </strong>
                   </div>
-
                   <div>
                     <span>Split Status</span>
-                    <strong>{selectedPayment.splitStatus || "—"}</strong>
+                    <strong>
+                      {selectedPayment.splitStatus || "—"}
+                    </strong>
                   </div>
                 </div>
 
@@ -1266,7 +1342,9 @@ export default function AdminPayments() {
                     type="button"
                     className="copy-transaction-btn"
                     onClick={() =>
-                      copyText(selectedPayment.customerTransactionId)
+                      copyText(
+                        selectedPayment.customerTransactionId
+                      )
                     }
                   >
                     <Copy size={15} />
@@ -1280,24 +1358,25 @@ export default function AdminPayments() {
                   <IndianRupee size={17} />
                   Payment Breakdown
                 </h3>
-
                 <div className="payment-breakdown">
-
                   <div>
                     <span>Customer Order Amount</span>
-                    <strong>{money(getOrderAmount(selectedPayment))}</strong>
+                    <strong>
+                      {money(getOrderAmount(selectedPayment))}
+                    </strong>
                   </div>
-
                   <div>
                     <span>Admin Commission</span>
-                    <strong>{money(getAdminAmount(selectedPayment))}</strong>
+                    <strong>
+                      {money(getAdminAmount(selectedPayment))}
+                    </strong>
                   </div>
-
                   <div className="owner-payable-row">
                     <span>Owner Payable Amount</span>
-                    <strong>{money(getOwnerAmount(selectedPayment))}</strong>
+                    <strong>
+                      {money(getOwnerAmount(selectedPayment))}
+                    </strong>
                   </div>
-
                 </div>
               </div>
 
@@ -1306,15 +1385,14 @@ export default function AdminPayments() {
                   <Wallet size={17} />
                   Owner Payout Information
                 </h3>
-
                 <div className="details-grid">
                   <div>
                     <span>Owner Payout Transaction ID</span>
                     <strong className="transaction-id-value">
-                      {selectedPayment.ownerPayoutTransactionId || "Not paid"}
+                      {selectedPayment.ownerPayoutTransactionId ||
+                        "Not paid"}
                     </strong>
                   </div>
-
                   <div>
                     <span>Payout Status</span>
                     <strong>
@@ -1328,19 +1406,23 @@ export default function AdminPayments() {
                 </div>
               </div>
 
-              {/* VERIFY BUTTON */}
               {canVerifyPayment(selectedPayment) && (
                 <div className="details-action-box">
                   <div>
-                    <strong>Customer payment is awaiting verification.</strong>
-                    <p>Verify only after checking the actual payment transaction.</p>
+                    <strong>
+                      Customer payment is awaiting verification.
+                    </strong>
+                    <p>
+                      Verify only after checking the actual transaction.
+                    </p>
                   </div>
-
                   <button
                     type="button"
                     className="verify-payment-btn active"
                     disabled={busy}
-                    onClick={() => handleVerifyPayment(selectedPayment)}
+                    onClick={() =>
+                      handleVerifyPayment(selectedPayment)
+                    }
                   >
                     <ShieldCheck size={16} />
                     Verify Payment
@@ -1352,9 +1434,10 @@ export default function AdminPayments() {
                 <div className="details-action-box verified-action-box">
                   <div>
                     <strong>Customer payment verified</strong>
-                    <p>This transaction has already passed admin verification.</p>
+                    <p>
+                      This transaction has passed admin verification.
+                    </p>
                   </div>
-
                   <button
                     type="button"
                     className="verify-payment-btn verified"
@@ -1366,14 +1449,14 @@ export default function AdminPayments() {
                 </div>
               )}
 
-              {/* OWNER PAYOUT */}
-              {selectedPayment.status === "CUSTOMER_RECEIVED" && (
+              {selectedPayment.status === "OWNER_DELIVERED" && (
                 <div className="owner-payout-action">
                   <h3>Pay Owner</h3>
-
                   <p>
                     Enter the transaction ID after transferring{" "}
-                    <strong>{money(getOwnerAmount(selectedPayment))}</strong>{" "}
+                    <strong>
+                      {money(getOwnerAmount(selectedPayment))}
+                    </strong>{" "}
                     to the owner's UPI account.
                   </p>
 
@@ -1386,7 +1469,8 @@ export default function AdminPayments() {
                     onChange={(event) =>
                       setTransactionIds((previous) => ({
                         ...previous,
-                        [getPaymentId(selectedPayment)]: event.target.value
+                        [getPaymentId(selectedPayment)]:
+                          event.target.value,
                       }))
                     }
                   />
@@ -1395,7 +1479,9 @@ export default function AdminPayments() {
                     type="button"
                     className="owner-payout-btn"
                     disabled={busy}
-                    onClick={() => handleOwnerPayout(selectedPayment)}
+                    onClick={() =>
+                      handleOwnerPayout(selectedPayment)
+                    }
                   >
                     <Wallet size={17} />
                     {busy ? "Processing..." : "Confirm Owner Payment"}
@@ -1406,7 +1492,7 @@ export default function AdminPayments() {
               {selectedPayment.status === "OWNER_PAID" && (
                 <div className="owner-payout-waiting">
                   <Clock size={18} />
-                  Waiting for the owner to confirm receipt of the money.
+                  Waiting for the owner to confirm receipt.
                 </div>
               )}
 
@@ -1416,7 +1502,6 @@ export default function AdminPayments() {
                   Owner has confirmed receipt. Payment process completed.
                 </div>
               )}
-
             </div>
 
             <div className="payment-details-footer">
@@ -1428,11 +1513,9 @@ export default function AdminPayments() {
                 Close
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

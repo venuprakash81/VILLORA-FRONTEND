@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AdminLogin.css";
 
-const API = "http://localhost:8081/api/admin";
+const API = "https://villora-backend.onrender.com/api/admin";
 
 function AdminLogin() {
 

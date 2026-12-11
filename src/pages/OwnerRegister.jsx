@@ -17,7 +17,7 @@ import {
 import "leaflet/dist/leaflet.css";
 import "./OwnerRegister.css";
 
-const API = "http://localhost:8081/api/owners/register";
+const API = "https://villora-backend.onrender.com/api/owners/register";
 
 const defaultPosition = [17.3850, 78.4867];
 

@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import "./AddProduct.css";
 
-const API = "http://localhost:8081/api";
+const API = "https://villora-backend.onrender.com/api";
 
 function AddProduct() {
   const navigate = useNavigate();

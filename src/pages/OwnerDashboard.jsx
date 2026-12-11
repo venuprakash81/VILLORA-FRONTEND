@@ -30,8 +30,8 @@ import {
 import { getOwnerEmail, ownerOrders } from "../services/api";
 import "./OwnerDashboard.css";
 
-const API = "http://localhost:8081/api";
-const SERVER = "http://localhost:8081";
+const API = "https://villora-backend.onrender.com/api";
+const SERVER = "https://villora-backend.onrender.com";
 
 const money = (value) =>
   new Intl.NumberFormat("en-IN", {

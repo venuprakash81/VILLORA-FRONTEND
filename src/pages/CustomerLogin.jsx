@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import "./CustomerLogin.css";
 
-const API = "http://localhost:8081/api/customers/login";
+const API = "https://villora-backend.onrender.com/api/customers/login";
 
 export default function CustomerLogin() {
   const navigate = useNavigate();

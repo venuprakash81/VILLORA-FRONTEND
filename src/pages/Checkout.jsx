@@ -17,12 +17,16 @@ import {
 
 import "./Checkout.css";
 
-const SERVER = "https://villora-backend.onrender.com";
+const SERVER = "http://localhost:8081";
 const ADDITIONAL_CHARGE_PERCENT = 10;
+const PAYMENT_METHOD = "ONLINE_UPI";
 
 const calculateAdditionalCharge = (amount) =>
   Number(
-    (Number(amount || 0) * ADDITIONAL_CHARGE_PERCENT / 100).toFixed(2)
+    (
+      Number(amount || 0) *
+      ADDITIONAL_CHARGE_PERCENT / 100
+    ).toFixed(2)
   );
 
 function Checkout() {
@@ -37,7 +41,9 @@ function Checkout() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
 
-  const [paymentMethod, setPaymentMethod] = useState("COD");
+  // ONLINE PAYMENT IS ALWAYS SELECTED
+  const [paymentMethod] = useState(PAYMENT_METHOD);
+
   const [instructions, setInstructions] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -73,13 +79,27 @@ function Checkout() {
       setCustomer(savedCustomer);
 
       if (savedCustomer) {
-        setFullName(savedCustomer.fullName || "");
-        setEmail(savedCustomer.email || "");
+        setFullName(
+          savedCustomer.fullName ||
+          savedCustomer.customerName ||
+          ""
+        );
+
+        setEmail(
+          savedCustomer.email ||
+          savedCustomer.customerEmail ||
+          ""
+        );
+
         setPhone(savedCustomer.phone || "");
         setAddress(savedCustomer.address || "");
       }
     } catch (error) {
-      console.error("Unable to load checkout information", error);
+      console.error(
+        "Unable to load checkout information",
+        error
+      );
+
       setCart([]);
     }
   }, [location.state]);
@@ -95,12 +115,14 @@ function Checkout() {
 
   // ORIGINAL PRODUCT SUBTOTAL
   const subtotal = useMemo(() => {
-    return cart.reduce(
-      (sum, item) =>
-        sum +
-        Number(item.price || 0) *
-        Number(item.quantity || 0),
-      0
+    return Number(
+      cart.reduce(
+        (sum, item) =>
+          sum +
+          Number(item.price || 0) *
+          Number(item.quantity || 0),
+        0
+      ).toFixed(2)
     );
   }, [cart]);
 
@@ -115,18 +137,25 @@ function Checkout() {
 
   // FINAL CUSTOMER PAYABLE AMOUNT
   const total = Number(
-    (subtotal + additionalCharge + deliveryCharge).toFixed(2)
+    (
+      subtotal +
+      additionalCharge +
+      deliveryCharge
+    ).toFixed(2)
   );
 
-  // PLACE ORDER
+  // PLACE ONLINE ORDER
   const placeOrder = async () => {
+    if (loading) return;
+
     if (!cart.length) {
       alert("Your cart is empty.");
       navigate("/customer/cart");
       return;
     }
 
-    const customerId = customer?.id || customer?.customerId;
+    const customerId =
+      customer?.id || customer?.customerId;
 
     if (!customerId) {
       alert("Please log in before placing an order.");
@@ -139,10 +168,14 @@ function Checkout() {
     }
 
     if (!/^[6-9][0-9]{9}$/.test(phone.trim())) {
-      return alert("Please enter a valid 10-digit phone number.");
+      return alert(
+        "Please enter a valid 10-digit phone number."
+      );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       return alert("Please enter a valid email address.");
     }
 
@@ -150,10 +183,17 @@ function Checkout() {
       return alert("Please enter your delivery address.");
     }
 
-    const invalidStock = cart.find(item =>
-      Number(item.quantity) <= 0 ||
-      Number(item.quantity) > Number(item.stock)
-    );
+    const invalidStock = cart.find((item) => {
+      const quantity = Number(item.quantity);
+      const stock = Number(item.stock);
+
+      return (
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        !Number.isFinite(stock) ||
+        quantity > stock
+      );
+    });
 
     if (invalidStock) {
       return alert(
@@ -161,19 +201,27 @@ function Checkout() {
       );
     }
 
+    if (total < 1) {
+      return alert("Invalid order amount.");
+    }
+
     setLoading(true);
 
     try {
-      // CREATE ORDER
+      // ALWAYS CREATE ONLINE PAYMENT ORDER
       const response = await axios.post(
         `${SERVER}/api/orders/create`,
         {
           customerId: Number(customerId),
           shippingAddress: address.trim(),
-          paymentMethod,
 
-          items: cart.map(item => ({
-            productId: Number(item.id || item.productId),
+          // COD IS NOT ALLOWED
+          paymentMethod: PAYMENT_METHOD,
+
+          items: cart.map((item) => ({
+            productId: Number(
+              item.id || item.productId
+            ),
             quantity: Number(item.quantity)
           }))
         }
@@ -191,15 +239,23 @@ function Checkout() {
         ? createdOrder.items
         : [];
 
-      // SERVER ORDER AMOUNT IS THE ORIGINAL BASE AMOUNT.
-      // APPLY THE 10% CHARGE ONCE TO THAT AMOUNT.
+      // ORIGINAL SERVER ORDER AMOUNT
       const serverSubtotal = Number(
         createdOrder.totalAmount ?? subtotal
       );
 
+      if (
+        !Number.isFinite(serverSubtotal) ||
+        serverSubtotal <= 0
+      ) {
+        throw new Error("Invalid server order amount.");
+      }
+
+      // ADDITIONAL 10%
       const serverAdditionalCharge =
         calculateAdditionalCharge(serverSubtotal);
 
+      // FINAL PAYABLE AMOUNT
       const serverFinalTotal = Number(
         (
           serverSubtotal +
@@ -208,7 +264,7 @@ function Checkout() {
         ).toFixed(2)
       );
 
-      // CHECKOUT DETAILS
+      // SAVE CHECKOUT DETAILS
       const checkoutData = {
         orderCode: createdOrder.orderCode,
         orderId: createdOrder.id,
@@ -216,19 +272,24 @@ function Checkout() {
         customerId: Number(customerId),
         customerName: fullName.trim(),
         email: email.trim().toLowerCase(),
+        customerEmail: email.trim().toLowerCase(),
         phone: phone.trim(),
 
         deliveryAddress: address.trim(),
-        paymentMethod,
+
+        // ALWAYS ONLINE UPI
+        paymentMethod: PAYMENT_METHOD,
+
         deliveryInstructions: instructions,
 
-        items: serverItems.map(item => ({
+        items: serverItems.map((item) => ({
           id: item.productId,
           productId: item.productId,
           productName: item.productName,
           shopName: item.shopName,
           ownerEmail: item.ownerEmail || "",
           ownerId: item.ownerId || null,
+          ownerName: item.ownerName || "",
           price: Number(item.price || 0),
           quantity: Number(item.quantity || 0),
           unit: item.unit,
@@ -236,10 +297,20 @@ function Checkout() {
         })),
 
         subtotal: serverSubtotal,
-        additionalChargePercent: ADDITIONAL_CHARGE_PERCENT,
+        baseSubtotal: serverSubtotal,
+
+        additionalChargePercent:
+          ADDITIONAL_CHARGE_PERCENT,
+
         additionalCharge: serverAdditionalCharge,
+
         deliveryCharge,
-        totalAmount: serverFinalTotal
+
+        totalAmount: serverFinalTotal,
+
+        // Used by the payment page
+        paymentStatus: "PENDING",
+        paymentMode: "ONLINE_UPI"
       };
 
       localStorage.setItem(
@@ -247,32 +318,32 @@ function Checkout() {
         JSON.stringify(checkoutData)
       );
 
-      // CLEAR CUSTOMER CART AFTER SUCCESSFUL ORDER CREATION
+      // CLEAR CART AFTER SUCCESSFUL ORDER CREATION
       localStorage.removeItem("viloraCart");
-      localStorage.removeItem(`viloraCart_${customerId}`);
+      localStorage.removeItem(
+        `viloraCart_${customerId}`
+      );
 
-      if (String(paymentMethod).toUpperCase() === "COD") {
-        alert(
-          `Order ${createdOrder.orderCode} placed successfully.`
-        );
-
-        navigate("/customer/orders", {
-          replace: true
-        });
-      } else {
-        navigate("/customer/payment", {
-          state: {
-            orderCode: createdOrder.orderCode,
-            subtotal: serverSubtotal,
-            additionalCharge: serverAdditionalCharge,
-            additionalChargePercent: ADDITIONAL_CHARGE_PERCENT,
-            totalAmount: serverFinalTotal
-          }
-        });
-      }
+      // ALWAYS GO TO ONLINE PAYMENT PAGE
+      navigate("/customer/payment", {
+        replace: true,
+        state: {
+          orderCode: createdOrder.orderCode,
+          paymentMethod: PAYMENT_METHOD,
+          subtotal: serverSubtotal,
+          baseSubtotal: serverSubtotal,
+          additionalCharge: serverAdditionalCharge,
+          additionalChargePercent:
+            ADDITIONAL_CHARGE_PERCENT,
+          totalAmount: serverFinalTotal
+        }
+      });
 
     } catch (error) {
-      console.error("Order creation failed:", error);
+      console.error(
+        "Online order creation failed:",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
@@ -289,8 +360,12 @@ function Checkout() {
     return (
       <div className="vc-empty">
         <ShoppingCart size={55} />
+
         <h2>Your cart is empty</h2>
-        <p>Add products before proceeding to checkout.</p>
+
+        <p>
+          Add products before proceeding to checkout.
+        </p>
 
         <button
           onClick={() => navigate("/customer/dashboard")}
@@ -315,7 +390,10 @@ function Checkout() {
 
           <div>
             <h2>VILORA</h2>
-            <span>Local Shops. One Digital Marketplace.</span>
+
+            <span>
+              Local Shops. One Digital Marketplace.
+            </span>
           </div>
         </div>
 
@@ -339,8 +417,12 @@ function Checkout() {
         {/* TITLE */}
         <div className="vc-title">
           <span>VILORA SHOPPING</span>
+
           <h1>Proceed to Checkout</h1>
-          <p>Confirm your delivery details and review your order.</p>
+
+          <p>
+            Confirm your delivery details and review your order.
+          </p>
         </div>
 
         {/* CHECKOUT STEPS */}
@@ -358,7 +440,7 @@ function Checkout() {
 
           <div className="vc-step">
             <CreditCard size={19} />
-            <span>Payment</span>
+            <span>Online Payment</span>
           </div>
 
           <div className="vc-step">
@@ -395,7 +477,9 @@ function Checkout() {
 
                   <input
                     value={fullName}
-                    onChange={e => setFullName(e.target.value)}
+                    onChange={(e) =>
+                      setFullName(e.target.value)
+                    }
                     placeholder="Enter your full name"
                   />
                 </div>
@@ -407,8 +491,10 @@ function Checkout() {
                     type="tel"
                     maxLength="10"
                     value={phone}
-                    onChange={e =>
-                      setPhone(e.target.value.replace(/\D/g, ""))
+                    onChange={(e) =>
+                      setPhone(
+                        e.target.value.replace(/\D/g, "")
+                      )
                     }
                     placeholder="10-digit mobile number"
                   />
@@ -420,7 +506,9 @@ function Checkout() {
                   <input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={(e) =>
+                      setEmail(e.target.value)
+                    }
                     placeholder="Enter email address"
                   />
                 </div>
@@ -440,7 +528,10 @@ function Checkout() {
 
                 <div>
                   <h2>Delivery Address</h2>
-                  <p>Where should we deliver your products?</p>
+
+                  <p>
+                    Where should we deliver your products?
+                  </p>
                 </div>
 
               </div>
@@ -451,25 +542,31 @@ function Checkout() {
                 <textarea
                   rows="4"
                   value={address}
-                  onChange={e => setAddress(e.target.value)}
+                  onChange={(e) =>
+                    setAddress(e.target.value)
+                  }
                   placeholder="House number, street, village, city, pincode..."
                 />
               </div>
 
               <div className="vc-field">
-                <label>Delivery Instructions (Optional)</label>
+                <label>
+                  Delivery Instructions (Optional)
+                </label>
 
                 <textarea
                   rows="2"
                   value={instructions}
-                  onChange={e => setInstructions(e.target.value)}
+                  onChange={(e) =>
+                    setInstructions(e.target.value)
+                  }
                   placeholder="Landmark or special delivery instructions"
                 />
               </div>
 
             </div>
 
-            {/* PAYMENT METHOD */}
+            {/* ONLINE PAYMENT ONLY */}
             <div className="vc-card">
 
               <div className="vc-card-heading">
@@ -479,29 +576,37 @@ function Checkout() {
                 </div>
 
                 <div>
-                  <h2>Payment Preference</h2>
-                  <p>Select how you would like to pay</p>
+                  <h2>Payment Method</h2>
+
+                  <p>
+                    Online payment is the only available payment method.
+                  </p>
                 </div>
 
               </div>
 
-             
-              <label className="vc-payment-option">
+              <div className="vc-payment-option selected">
 
-                <input
-                  type="radio"
-                  name="payment"
-                  value="UPI"
-                  checked={paymentMethod === "UPI"}
-                  onChange={e => setPaymentMethod(e.target.value)}
-                />
+                <div className="vc-payment-icon">
+                  <CreditCard size={25} />
+                </div>
 
                 <div>
                   <strong>UPI / Online Payment</strong>
-                  <span>Continue to the payment page.</span>
+
+                  <span>
+                    Google Pay, PhonePe, Paytm and other UPI apps.
+                  </span>
+
+                  <small>
+                    <CheckCircle size={14} />
+                    Automatically selected
+                  </small>
                 </div>
 
-              </label>
+                <CheckCircle size={22} />
+
+              </div>
 
             </div>
 
@@ -513,21 +618,31 @@ function Checkout() {
             <div className="vc-card vc-order-summary">
 
               <h2>Order Summary</h2>
-              <p>{cart.length} different products</p>
+
+              <p>
+                {cart.length} different products
+              </p>
 
               <div className="vc-order-items">
 
-                {cart.map(item => {
-                  const finalUnitPrice = Number(
-                    (Number(item.price || 0) * 1.10).toFixed(2)
+                {cart.map((item) => {
+
+                  const originalUnitPrice = Number(
+                    item.price || 0
                   );
 
                   const lineTotal = Number(
-                    (finalUnitPrice * Number(item.quantity || 0)).toFixed(2)
+                    (
+                      originalUnitPrice *
+                      Number(item.quantity || 0)
+                    ).toFixed(2)
                   );
 
                   return (
-                    <div className="vc-order-item" key={item.id}>
+                    <div
+                      className="vc-order-item"
+                      key={item.id || item.productId}
+                    >
 
                       <div className="vc-order-image">
 
@@ -543,15 +658,20 @@ function Checkout() {
                       </div>
 
                       <div className="vc-order-info">
-                        <strong>{item.productName}</strong>
+
+                        <strong>
+                          {item.productName}
+                        </strong>
 
                         <span>
-                          {item.quantity} × ₹{finalUnitPrice.toFixed(2)}
+                          {item.quantity} × ₹
+                          {originalUnitPrice.toFixed(2)}
                         </span>
 
                         <small>
                           {item.shopName || "Local Shop"}
                         </small>
+
                       </div>
 
                       <strong className="vc-item-total">
@@ -569,53 +689,78 @@ function Checkout() {
 
                 <div>
                   <span>Original Subtotal</span>
-                  <strong>₹{subtotal.toFixed(2)}</strong>
+
+                  <strong>
+                    ₹{subtotal.toFixed(2)}
+                  </strong>
                 </div>
 
                 <div>
-                  <span>Additional Charge (10%)</span>
-                  <strong>₹{additionalCharge.toFixed(2)}</strong>
+                  <span>
+                    Additional Charge (10%)
+                  </span>
+
+                  <strong>
+                    ₹{additionalCharge.toFixed(2)}
+                  </strong>
                 </div>
 
                 <div>
                   <span>Delivery Charge</span>
-                  <strong className="vc-free">FREE*</strong>
+
+                  <strong className="vc-free">
+                    FREE
+                  </strong>
                 </div>
 
               </div>
 
               {/* FINAL TOTAL */}
               <div className="vc-grand-total">
+
                 <span>Total Amount</span>
-                <strong>₹{total.toFixed(2)}</strong>
+
+                <strong>
+                  ₹{total.toFixed(2)}
+                </strong>
+
+              </div>
+
+              <div className="vc-online-label">
+                <ShieldCheck size={18} />
+                ONLINE PAYMENT ONLY
               </div>
 
               <button
                 className="vc-place-order"
-                disabled={loading}
+                disabled={loading || total < 1}
                 onClick={placeOrder}
               >
+
                 {loading
-                  ? "Placing Order..."
-                  : paymentMethod === "COD"
-                    ? "Place Order"
-                    : "Continue to Payment"}
+                  ? "Creating Order..."
+                  : "Continue to Online Payment"}
 
                 <CreditCard size={19} />
+
               </button>
 
               <div className="vc-secure-note">
                 <ShieldCheck size={18} />
-                Your checkout details are saved in this browser.
+
+                Your checkout details are saved securely
+                for the payment process.
               </div>
 
               <div className="vc-delivery-note">
+
                 <Truck size={20} />
 
                 <span>
-                  Delivery availability and charges will be confirmed
-                  by your delivery service.
+                  Delivery availability and charges will be
+                  confirmed by your delivery service.
                 </span>
+
               </div>
 
             </div>

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import "./OwnerCategories.css";
 
-const API = "http://localhost:8081/api";
+const API = "https://villora-backend.onrender.com/api";
 
 function OwnerCategories() {
   const navigate = useNavigate();

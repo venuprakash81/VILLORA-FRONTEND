@@ -1,0 +1,256 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.owner-login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+    background: linear-gradient(135deg, #e8f5e9, #f0fdf4);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.owner-login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 38px;
+    background: #ffffff;
+    border: 1px solid #d1fae5;
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(22, 101, 52, 0.10);
+}
+
+.login-brand-icon {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    color: #15803d;
+    background: #dcfce7;
+    border-radius: 20px;
+}
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-heading h1 {
+    color: #166534;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.login-heading p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Login tabs */
+
+.login-tabs {
+    display: flex;
+    gap: 10px;
+    padding: 5px;
+    margin-bottom: 25px;
+    background: #f0fdf4;
+    border-radius: 10px;
+}
+
+.login-tabs button {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-tabs button.active {
+    color: white;
+    background: #15803d;
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.2);
+}
+
+/* Labels */
+
+.owner-login-card form > label {
+    display: block;
+    margin: 17px 0 8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Inputs */
+
+.login-input {
+    min-height: 51px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    color: #16a34a;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.login-input:focus-within {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+}
+
+.login-input input {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 0;
+    color: #1e293b;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.login-input input::placeholder {
+    color: #94a3b8;
+}
+
+.login-eye {
+    display: flex;
+    color: #15803d;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+/* Remember */
+
+.login-options {
+    display: flex;
+    justify-content: flex-start;
+    margin: 17px 0;
+}
+
+.remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.remember-label input {
+    accent-color: #15803d;
+    width: 15px;
+    height: 15px;
+}
+
+/* Error */
+
+.login-error {
+    padding: 12px;
+    margin: 15px 0;
+    color: #991b1b;
+    background: #fee2e2;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* Login button */
+
+.owner-login-button {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    color: white;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.owner-login-button:hover {
+    background: #166534;
+    transform: translateY(-2px);
+}
+
+.owner-login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Register */
+
+.register-redirect {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.register-redirect a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #15803d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-redirect a:hover {
+    text-decoration: underline;
+}
+
+/* Security */
+
+.login-security {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-top: 25px;
+    padding-top: 18px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+}
+
+.login-security svg {
+    color: #16a34a;
+}
+
+@media(max-width: 500px) {
+    .owner-login-card {
+        padding: 25px 19px;
+    }
+
+    .login-heading h1 {
+        font-size: 23px;
+    }
+}

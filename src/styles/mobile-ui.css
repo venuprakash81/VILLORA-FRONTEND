@@ -1,0 +1,154 @@
+/* VILORA responsive UI refresh — shared across public, customer, owner and admin pages. */
+:root {
+  --ui-green: #176b4b;
+  --ui-green-dark: #10543a;
+  --ui-ink: #20352c;
+  --ui-muted: #718078;
+  --ui-line: #e5ece7;
+  --ui-bg: #f6f9f7;
+  --ui-card: #fff;
+  --ui-radius: 16px;
+  --ui-shadow: 0 8px 26px rgba(25, 65, 44, .06);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--ui-bg); color: var(--ui-ink); }
+#root { min-height: 100vh; overflow-x: clip; }
+*, *::before, *::after { box-sizing: border-box; }
+img, video, iframe { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+button, [role="button"], a.btn, a[class*="-btn"], button[class*="btn"], button[class*="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button, a[class*="-btn"], button[class*="btn"], button[class*="button"] {
+  min-height: 40px;
+  border-radius: 10px;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+button:hover:not(:disabled), a[class*="-btn"]:hover, button[class*="btn"]:hover:not(:disabled) {
+  filter: brightness(.97);
+}
+button:active:not(:disabled), a[class*="-btn"]:active { transform: translateY(1px); }
+button:disabled { cursor: not-allowed; }
+a { overflow-wrap: anywhere; }
+
+/* Shared page surfaces */
+[class*="-page"], [class$="-container"], [class$="-content"] { min-width: 0; }
+[class*="-card"], .card, .panel, .stat-card {
+  min-width: 0;
+}
+input, select, textarea {
+  min-height: 42px;
+  border-radius: 10px;
+  max-width: 100%;
+}
+textarea { min-height: 110px; }
+input:focus, select:focus, textarea:focus { outline-color: rgba(23, 107, 75, .35); }
+
+/* Tables remain readable and scroll inside their own region. */
+.table-responsive, .table-scroll, [class*="table-scroll"], [class*="table-container"],
+[class*="table-wrapper"], [class*="-table-card"], .admin-table-scroll, .ac-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table { max-width: 100%; }
+th, td { overflow-wrap: anywhere; }
+
+/* Keep action groups tidy at every width. */
+[class*="actions"], [class*="buttons"], [class*="btn-group"] {
+  min-width: 0;
+}
+[class*="actions"] > button, [class*="buttons"] > button,
+[class*="actions"] > a, [class*="buttons"] > a {
+  flex-shrink: 0;
+}
+
+/* Navigation and dashboards */
+.sidebar, [class*="sidebar"] { min-width: 0; }
+.sidebar a, [class*="sidebar"] a { overflow-wrap: normal; }
+.main-area, [class*="main-content"], [class*="dashboard-main"] { min-width: 0; }
+
+@media (max-width: 900px) {
+  .main-area { padding: 24px 20px; }
+  [class*="stats-grid"], [class*="stat-grid"], [class*="summary-grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  .main-area { padding: 18px 13px; }
+  .topbar { min-height: 62px; height: auto; padding: 10px 14px; }
+  .app-layout { display: block; min-height: calc(100vh - 62px); }
+  .sidebar {
+    width: 100%; max-width: 100%; display: flex; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden; gap: 5px; padding: 8px 10px;
+    border-right: 0; border-bottom: 1px solid var(--ui-line);
+    scrollbar-width: thin; position: relative;
+  }
+  .sidebar a, [class*="sidebar"] a {
+    flex: 0 0 auto; white-space: nowrap; min-height: 40px;
+    padding: 9px 12px; margin: 0; border-radius: 10px; font-size: 12px;
+  }
+  .sidebar a svg, [class*="sidebar"] a svg { flex: 0 0 auto; }
+  .nav-title { display: none; }
+
+  h1 { font-size: clamp(23px, 6vw, 30px); line-height: 1.2; }
+  h2 { font-size: clamp(19px, 5vw, 24px); line-height: 1.25; }
+  h3 { font-size: 17px; }
+  p { overflow-wrap: anywhere; }
+
+  [class*="-header"], [class*="page-heading"], [class*="header-row"] {
+    flex-wrap: wrap; gap: 12px; align-items: flex-start;
+  }
+  [class*="header-actions"], [class*="heading-actions"], [class*="header-buttons"] {
+    width: 100%; display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  [class*="header-actions"] > *, [class*="heading-actions"] > *, [class*="header-buttons"] > * {
+    flex: 1 1 auto; min-width: 110px;
+  }
+
+  [class*="-grid"], [class$="-grid"], [class*="stats-grid"], [class*="cards-grid"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  [class*="-row"], [class*="form-row"] { flex-wrap: wrap; }
+  [class*="-row"] > *, [class*="form-row"] > * { min-width: 0; }
+
+  button, a[class*="-btn"], button[class*="btn"], button[class*="button"] {
+    min-height: 42px; max-width: 100%; white-space: normal;
+  }
+  [class*="actions"], [class*="buttons"], [class*="btn-group"] {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  [class*="actions"] > button, [class*="buttons"] > button,
+  [class*="actions"] > a, [class*="buttons"] > a {
+    flex: 1 1 125px;
+  }
+
+  input, select, textarea { width: 100%; min-width: 0; }
+  label { max-width: 100%; }
+  form { min-width: 0; }
+  table { min-width: 620px; font-size: 12px; }
+  th, td { padding: 9px 10px; }
+  [class*="modal"], [role="dialog"] { width: min(94vw, 560px) !important; max-width: 94vw !important; max-height: 88vh; overflow-y: auto; }
+  [class*="modal-overlay"], [class*="modal-backdrop"] { padding: 12px; }
+
+  .vilora-nav-container { min-height: 66px; padding: 9px 4%; gap: 10px; }
+  .vilora-logo-icon { width: 39px; height: 39px; }
+  .vilora-logo-text span { font-size: 20px; }
+  .vilora-nav-links.active { max-height: calc(100vh - 70px); overflow-y: auto; }
+  .vilora-container { width: 92%; }
+}
+
+@media (max-width: 380px) {
+  .main-area { padding: 14px 10px; }
+  .vilora-logo-text small { letter-spacing: 1px; }
+  [class*="actions"] > button, [class*="buttons"] > button,
+  [class*="actions"] > a, [class*="buttons"] > a { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,43 @@
+/* Shared VILORA polish: consistent controls, focus states and dashboard overflow handling. */
+:root {
+  color-scheme: light;
+  --vilora-ink: #20352a;
+  --vilora-muted: #718078;
+  --vilora-border: #e3ebe5;
+  --vilora-green: #16803c;
+  --vilora-green-dark: #116631;
+  --vilora-surface: #ffffff;
+}
+
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; color: var(--vilora-ink); background: #f6faf7; }
+#root { min-height: 100vh; }
+img { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .58; cursor: not-allowed !important; }
+:focus-visible { outline: 3px solid rgba(22, 128, 60, .32); outline-offset: 2px; }
+
+.vilora-main, .vilora-owner-main, .admin-dashboard-main,
+.vilora-content, .vilora-owner-content, .admin-dashboard-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.vilora-main, .vilora-owner-main, .admin-dashboard-main { flex: 1 1 auto; }
+
+@media (max-width: 720px) {
+  .mo-container, .vc-container, .pay-page-heading,
+  .admin-payments-page, .customer-payment-page {
+    max-width: 100%;
+  }
+  .pay-page-heading { align-items: flex-start; gap: 12px; }
+  .pay-page-heading h1 { font-size: clamp(24px, 7vw, 32px); }
+  .payment-info { grid-template-columns: 1fr !important; }
+  .payment-actions, .payout-row { flex-wrap: wrap; }
+  .payout-row input { min-width: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

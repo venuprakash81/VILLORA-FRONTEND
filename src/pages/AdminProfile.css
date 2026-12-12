@@ -1,0 +1,278 @@
+
+.vilora-admin-profile {
+    min-height: 100vh;
+    padding: 30px;
+    background: #f5f8f6;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.admin-profile-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #167447;
+    margin-bottom: 28px;
+}
+
+.admin-profile-heading h1 {
+    margin: 0;
+    font-size: 29px;
+}
+
+.admin-profile-heading p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.admin-profile-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.admin-profile-card,
+.admin-profile-form {
+    background: white;
+    border-radius: 17px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.admin-profile-cover {
+    height: 125px;
+    background: linear-gradient(120deg, #075b37, #36a96d);
+}
+
+.admin-profile-avatar-section {
+    text-align: center;
+    margin-top: -62px;
+    padding: 0 15px;
+}
+
+.admin-profile-avatar {
+    width: 112px;
+    height: 112px;
+    margin: auto;
+    position: relative;
+    border: 5px solid white;
+    border-radius: 50%;
+    background: #e4f4ea;
+    color: #167447;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.admin-camera {
+    position: absolute;
+    bottom: 0;
+    right: -3px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #167447;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.admin-profile-avatar-section h2 {
+    font-size: 21px;
+    margin: 12px 0;
+    color: #222;
+}
+
+.admin-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #e5f5eb;
+    color: #167447;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.admin-profile-contact {
+    padding: 20px 23px;
+}
+
+.admin-profile-contact div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 17px 0;
+    color: #555;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.admin-profile-contact svg {
+    color: #17834e;
+    flex-shrink: 0;
+    width: 19px;
+}
+
+.admin-edit-button {
+    margin: 5px 22px 25px;
+    width: calc(100% - 44px);
+    padding: 13px;
+    border: none;
+    background: #e7f5ec;
+    color: #167447;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    align-items: center;
+}
+
+.admin-profile-right {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.admin-profile-form {
+    padding: 27px;
+    box-sizing: border-box;
+}
+
+.admin-form-heading {
+    margin-bottom: 23px;
+}
+
+.admin-form-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 20px;
+    color: #176b43;
+    margin: 0;
+}
+
+.admin-form-heading p {
+    color: #888;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.admin-form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.admin-form-fields label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 9px;
+}
+
+.admin-form-fields input {
+    width: 100%;
+    padding: 13px;
+    box-sizing: border-box;
+    border: 1px solid #e1e5e2;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.admin-form-fields input:focus {
+    border-color: #238b55;
+}
+
+.admin-form-fields input:disabled {
+    background: #f5f6f5;
+    color: #777;
+}
+
+.admin-save-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 23px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 9px;
+    background: #167447;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-save-button:hover {
+    background: #105b36;
+}
+
+.admin-show-password {
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    color: #167447;
+    cursor: pointer;
+}
+
+.admin-profile-message {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 17px;
+    margin-bottom: 20px;
+    background: #e3f5e9;
+    color: #176b43;
+    border-radius: 9px;
+}
+
+.admin-profile-message button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+@media(max-width: 850px) {
+    .admin-profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .vilora-admin-profile {
+        padding: 15px;
+    }
+
+    .admin-profile-form {
+        padding: 19px;
+    }
+
+    .admin-profile-heading h1 {
+        font-size: 23px;
+    }
+}
